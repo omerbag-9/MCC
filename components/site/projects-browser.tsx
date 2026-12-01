@@ -23,11 +23,6 @@ const SORTS = {
 } as const;
 type SortKey = keyof typeof SORTS;
 
-/** In the two-column grid, an odd count makes the first project run across both, wider. */
-function leadClass(count: number) {
-  return count > 1 && count % 2 === 1 ? "md:col-span-2 md:[&_[data-card-media]]:aspect-[21/9]" : undefined;
-}
-
 /**
  * Category, search and sort, all in the browser, so /projects stays one cached page. The category
  * is mirrored in the address (?category=) so a filtered list can be shared; the server ignores it.
@@ -140,10 +135,10 @@ export function ProjectsBrowser({ items }: { items: BrowserItem[] }) {
           </button>
         </div>
       ) : (
-        /* Two large pictures per row; the rows always come out full. */
+        /* Two pictures per row, every project the same size. */
         <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
-          {visible.map((i, n) => (
-            <FadeContent key={`${active}-${sort}-${i.id}`} duration={0.6} threshold={0.05} className={n === 0 ? leadClass(visible.length) : undefined}>
+          {visible.map((i) => (
+            <FadeContent key={`${active}-${sort}-${i.id}`} duration={0.6} threshold={0.05}>
               {i.node}
             </FadeContent>
           ))}
