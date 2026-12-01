@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeroSlideshow } from "@/components/site/hero-slideshow";
 import { Photo, photoPool } from "@/components/site/photo";
 import { formatArea, ProjectTile } from "@/components/site/project-card";
 import { ProjectsBrowser } from "@/components/site/projects-browser";
@@ -40,13 +41,21 @@ export default async function ProjectsPage() {
     years.length > 1 && Math.min(...years) !== Math.max(...years) && { value: `${Math.min(...years)}–${Math.max(...years)}`, label: "Delivered" },
   ].filter((r): r is { value: string; label: string } => !!r);
   const heroPhoto = c.projectsImage || photoPool(...projects.map((p) => p.coverKey), settings.heroImageKey).next();
+  // The header slides through the header photo chosen in the admin, then each project's cover.
+  const heroSlides = Array.from(new Set([c.projectsImage, ...projects.map((p) => p.coverKey)].filter((k): k is string => !!k)))
+    .slice(0, 8)
+    .map((key) => ({ src: mediaUrl(key, mediaBase)!, thumb: mediaUrl(thumbOf(key), mediaBase) }));
 
   return (
     <>
       {/* Header: a photograph of the work under a veil, the title, and the record along its foot */}
       <section className="relative isolate flex min-h-[420px] flex-col overflow-hidden bg-ink text-paper lg:min-h-[min(620px,calc(78svh-72px))]">
-        <div className="absolute inset-0 -z-20">
-          <Photo mediaBase={mediaBase} src={heroPhoto} alt="" sizes="100vw" priority className="hero-photo" />
+        <div className="absolute inset-0 -z-20 overflow-hidden">
+          {heroSlides.length > 1 ? (
+            <HeroSlideshow slides={heroSlides} seconds={settings.heroSlideSeconds} alt="" />
+          ) : (
+            <Photo mediaBase={mediaBase} src={heroPhoto} alt="" sizes="100vw" priority className="hero-photo" />
+          )}
         </div>
         <div className="absolute inset-0 -z-10 bg-ink/70" />
         <Reveal className="container-x flex flex-1 flex-col justify-center py-14 lg:py-20">

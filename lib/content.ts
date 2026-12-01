@@ -289,7 +289,7 @@ export const CONTENT_PAGES: ContentPage[] = [
         fields: [
           text("projectsTitle", "Heading"),
           area("projectsIntro", "Text under the heading"),
-          image("projectsImage", "Header photo", "If empty, the first project's cover is used."),
+          image("projectsImage", "Header photo", "Shown first, then the header slides through each project's cover. If empty, it starts with the first project's cover."),
           text("projectsEmpty", "Text when no project is published"),
         ],
       },
