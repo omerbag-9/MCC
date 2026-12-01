@@ -8,10 +8,10 @@ import { ArrowRightIcon } from "@/components/site/icons";
 import { Photo, photoPool } from "@/components/site/photo";
 import { formatArea } from "@/components/site/project-card";
 import { Reveal } from "@/components/site/reveal";
-import { getContent, getProjectNews, getPublishedProjectBySlug, getPublishedProjects, getSettings } from "@/lib/db/queries";
+import { getContent, getProjectNews, getPublishedProjectBySlug, getPublishedProjects } from "@/lib/db/queries";
 import { getMediaBase, getSiteUrl } from "@/lib/env";
 import { lines, paragraphs, specRows } from "@/lib/format";
-import { projectSlides, thumbOf } from "@/lib/hero";
+import { projectHeaderSlides, thumbOf } from "@/lib/hero";
 import { mediaUrl } from "@/lib/media";
 import { jsonLdScript, projectJsonLd, shareImage } from "@/lib/seo";
 
@@ -41,13 +41,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const [project, c, mediaBase, siteUrl, allProjects, settings] = await Promise.all([
+  const [project, c, mediaBase, siteUrl, allProjects] = await Promise.all([
     getPublishedProjectBySlug(slug),
     getContent(),
     getMediaBase(),
     getSiteUrl(),
     getPublishedProjects(),
-    getSettings(),
   ]);
   if (!project) notFound();
   const timeline = await getProjectNews(project.id);
@@ -66,8 +65,8 @@ export default async function ProjectPage({ params }: Props) {
   const coverPhoto = pool.next();
   const storyPhoto = project.storyImageKey ?? pool.next() ?? coverPhoto;
   const overviewPhoto = project.overviewImageKey ?? pool.next() ?? storyPhoto;
-  // The header slides through the photos chosen in the admin (else the cover and the next four).
-  const slides = projectSlides(project, images.map((m) => m.key)).map((key) => ({
+  // The header slides through the photos chosen for it in the admin (else the card's).
+  const slides = projectHeaderSlides(project, images.map((m) => m.key)).map((key) => ({
     src: mediaUrl(key, mediaBase)!,
     thumb: mediaUrl(thumbOf(key), mediaBase),
   }));
@@ -111,7 +110,7 @@ export default async function ProjectPage({ params }: Props) {
       <section className="relative isolate flex min-h-[480px] flex-col overflow-hidden bg-ink text-paper lg:min-h-[calc(82svh-72px)]">
         <div className="absolute inset-0 -z-20 overflow-hidden">
           {slides.length > 1 ? (
-            <HeroSlideshow slides={slides} seconds={settings.heroSlideSeconds} alt={project.title} />
+            <HeroSlideshow slides={slides} seconds={project.headerSlideSeconds} alt={project.title} />
           ) : (
             <Photo mediaBase={mediaBase} src={coverPhoto} alt={project.title} sizes="100vw" priority className="hero-photo" />
           )}

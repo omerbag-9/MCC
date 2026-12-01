@@ -1,9 +1,19 @@
 import { PROJECT_STATUSES, type Project } from "@/lib/db/schema";
+import { projectSlides } from "@/lib/hero";
+import { SlidesField } from "./hero-slides-field";
 import { PROJECT_STATUS_LABEL } from "@/lib/news";
 import { Card, Checkbox, TextArea, TextField } from "./ui";
 
 /** The project's fields. Wrapped by a plain form (new project) or an EditorForm (edit). */
-export function ProjectFields({ project }: { project?: Project }) {
+export function ProjectFields({
+  project,
+  slideshows,
+}: {
+  project?: Project;
+  /** On the edit form: what the slideshow fields need (the project's photos, in gallery order). */
+  slideshows?: { mediaBase: string; uploads: boolean; photoKeys: string[] };
+}) {
+  const cardFallback = project && slideshows ? projectSlides({ ...project, slideKeys: [] }, slideshows.photoKeys) : [];
   return (
     <div className="space-y-6">
       <Card className="space-y-5">
@@ -45,6 +55,41 @@ export function ProjectFields({ project }: { project?: Project }) {
           />
         </div>
       </Card>
+
+      {project && slideshows && (
+        <Card className="space-y-8">
+          <SlidesField
+            name="slideKeys"
+            label="Card slideshow (Projects page)"
+            folder={`projects/${project.slug}`}
+            defaultKeys={project.slideKeys}
+            fallbackKeys={cardFallback}
+            fallbackText={
+              cardFallback.length > 1
+                ? `Until you add photos, the card slides through the cover and the next photos of the project (${cardFallback.length} photos).`
+                : "Add at least two photos for the card to slide."
+            }
+            mediaBase={slideshows.mediaBase}
+            enabled={slideshows.uploads}
+            secondsName="slideSeconds"
+            defaultSeconds={project.slideSeconds}
+            hint="The photos that slide in this project's card on the Projects page, in this order. Upload new ones or add any project's photos."
+          />
+          <SlidesField
+            name="headerSlideKeys"
+            label="Page header slideshow"
+            folder={`projects/${project.slug}`}
+            defaultKeys={project.headerSlideKeys}
+            fallbackKeys={project.slideKeys.length > 0 ? project.slideKeys : cardFallback}
+            fallbackText="Until you add photos, the header slides through the same photos as the card."
+            mediaBase={slideshows.mediaBase}
+            enabled={slideshows.uploads}
+            secondsName="headerSlideSeconds"
+            defaultSeconds={project.headerSlideSeconds}
+            hint="The photos that slide behind the title of this project's page, in this order."
+          />
+        </Card>
+      )}
 
       <Card className="space-y-5">
         <div>

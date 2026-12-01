@@ -24,11 +24,31 @@ export const thumbOf = (key: string | null) => (key ? key.replace(/\.(\w+)$/, "-
 export const PROJECT_SLIDES = 5;
 
 /**
- * The photos that slide in a project's card and page header: those ticked in the admin, in gallery
- * order; with none ticked, the cover and the next photos in gallery order, five in all.
+ * The photos that slide in a project's card: those chosen in the admin, in their order; with none
+ * chosen, the cover and the next photos in gallery order, five in all.
  */
 export function projectSlides(p: { coverKey: string | null; slideKeys: string[] }, photoKeys: string[]): string[] {
-  const chosen = photoKeys.filter((k) => p.slideKeys.includes(k));
-  if (chosen.length > 0) return chosen;
+  if (p.slideKeys.length > 0) return p.slideKeys;
   return Array.from(new Set([p.coverKey, ...photoKeys].filter((k): k is string => !!k))).slice(0, PROJECT_SLIDES);
+}
+
+/** The photos behind the title of a project's page: those chosen for it, else the card's. */
+export function projectHeaderSlides(p: { coverKey: string | null; slideKeys: string[]; headerSlideKeys: string[] }, photoKeys: string[]): string[] {
+  return p.headerSlideKeys.length > 0 ? p.headerSlideKeys : projectSlides(p, photoKeys);
+}
+
+/** The photos of a slideshow saved in Website content (a JSON array of media keys). */
+export function contentSlides(value: string | undefined): string[] {
+  try {
+    const keys: unknown = JSON.parse(value || "[]");
+    return Array.isArray(keys) ? keys.filter((k): k is string => typeof k === "string" && !!k) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Seconds per photo saved in Website content, kept within what the admin offers. */
+export function contentSeconds(value: string | undefined): number {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 3 && n <= 20 ? n : 6;
 }
