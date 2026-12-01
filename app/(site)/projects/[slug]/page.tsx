@@ -94,6 +94,8 @@ export default async function ProjectPage({ params }: Props) {
     ...specRows(project.specs),
   ];
   const highlights = lines(project.highlights);
+  // The last section before the previous/next links is the tinted highlights: the links then need their own space above.
+  const endsTinted = highlights.length > 0 && timeline.length === 0 && videos.length === 0;
   const body = paragraphs(project.body);
   const cover = mediaUrl(project.coverKey, mediaBase);
   const poster = mediaUrl(coverPhoto, mediaBase);
@@ -169,9 +171,9 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </section>
 
-      {/* Gallery: every photo of the project, straight after the story (which gives it its top space) */}
+      {/* Gallery: every photo of the project, on the ink field between the white story and overview */}
       {gallery.length > 0 && (
-        <section className="pb-16 lg:pb-24" aria-labelledby="gallery-title">
+        <section className="section-y bg-ink text-paper" aria-labelledby="gallery-title">
           <div className="container-x">
             <h2 id="gallery-title" className="mb-8 text-head font-semibold">{c.projectGalleryTitle}</h2>
             <Gallery items={gallery} />
@@ -179,9 +181,9 @@ export default async function ProjectPage({ params }: Props) {
         </section>
       )}
 
-      {/* Overview: every fact in one table on the ink field, with a photograph beside it */}
+      {/* Overview: every fact in one table, with a photograph beside it */}
       {overview.length > 0 && (
-        <section className="section-y bg-ink text-paper" aria-labelledby="overview-title">
+        <section className="section-y" aria-labelledby="overview-title">
           <div className="container-x grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
             <Reveal className="lg:col-span-6">
               <h2 id="overview-title" className="text-head font-semibold">{c.projectOverviewTitle}</h2>
@@ -189,8 +191,8 @@ export default async function ProjectPage({ params }: Props) {
                 <caption className="sr-only">Facts about {project.title}</caption>
                 <tbody>
                   {overview.map(([k, v], i) => (
-                    <tr key={`${k}-${i}`} className={i % 2 === 0 ? "bg-navy-2" : ""}>
-                      <th scope="row" className="w-2/5 px-5 py-4 align-top font-normal text-on-navy-muted">{k || "—"}</th>
+                    <tr key={`${k}-${i}`} className={i % 2 === 0 ? "bg-sand" : ""}>
+                      <th scope="row" className="w-2/5 px-5 py-4 align-top font-normal text-muted">{k || "—"}</th>
                       <td className="px-5 py-4 font-semibold">{v}</td>
                     </tr>
                   ))}
@@ -198,7 +200,7 @@ export default async function ProjectPage({ params }: Props) {
               </table>
             </Reveal>
             <Reveal className="lg:col-span-6">
-              <div className="aspect-[4/3] overflow-hidden bg-navy-2 lg:aspect-[4/5]">
+              <div className="aspect-[4/3] overflow-hidden bg-sand lg:aspect-[4/5]">
                 <Photo mediaBase={mediaBase} src={overviewPhoto} alt={project.title} sizes="(min-width: 1024px) 45vw, 100vw" />
               </div>
             </Reveal>
@@ -267,7 +269,10 @@ export default async function ProjectPage({ params }: Props) {
 
       {/* Previous and next project, each as a picture with its name */}
       {prev && (
-        <nav aria-label="More projects" className={`container-x grid gap-1 pb-16 lg:pb-24 ${next ? "sm:grid-cols-2" : ""}`}>
+        <nav
+          aria-label="More projects"
+          className={`container-x grid gap-1 pb-16 lg:pb-24 ${endsTinted ? "pt-16 lg:pt-24" : ""} ${next ? "sm:grid-cols-2" : ""}`}
+        >
           {[
             ["Previous project", prev],
             ...(next ? [["Next project", next] as const] : []),
