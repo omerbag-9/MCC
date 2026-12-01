@@ -203,9 +203,9 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Projects: one large and two smaller, each captioned on a navy panel */}
+      {/* Projects: one large and two smaller on the navy field, each captioned on a light panel */}
       {c.on("showFeatured") && showcase.length > 0 && (
-        <section id="projects" className="section-y">
+        <section id="projects" className="section-y bg-ink text-paper">
           <div className="container-x">
             <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6">
               <h2 className="text-head font-semibold">{c.featuredTitle}</h2>
@@ -218,7 +218,7 @@ export default async function HomePage() {
                 <Link
                   key={p.id}
                   href={`/projects/${p.slug}`}
-                  className={`group relative block overflow-hidden bg-ink ${i === 0 ? "aspect-[16/10] lg:col-span-7 lg:row-span-2 lg:aspect-auto" : "aspect-[16/10] lg:col-span-5 lg:aspect-auto"}`}
+                  className={`group relative block overflow-hidden bg-navy-2 ${i === 0 ? "aspect-[16/10] lg:col-span-7 lg:row-span-2 lg:aspect-auto" : "aspect-[16/10] lg:col-span-5 lg:aspect-auto"}`}
                 >
                   <div className="absolute inset-0">
                     <Photo
@@ -229,9 +229,9 @@ export default async function HomePage() {
                       className="transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   </div>
-                  <div className="absolute bottom-0 left-0 max-w-[85%] bg-ink px-6 py-5 text-paper">
+                  <div className="absolute bottom-0 left-0 max-w-[85%] bg-paper px-6 py-5 text-ink">
                     <h3 className="font-semibold">{p.title}</h3>
-                    <p className="mt-1 text-small text-on-navy-muted">{[p.category, p.location, p.year].filter(Boolean).join(" · ")}</p>
+                    <p className="mt-1 text-small text-muted">{[p.category, p.location, p.year].filter(Boolean).join(" · ")}</p>
                   </div>
                 </Link>
               ))}
