@@ -114,6 +114,7 @@ export default async function EditProject({
             coverKey={project.coverKey}
             storyKey={project.storyImageKey}
             overviewKey={project.overviewImageKey}
+            slideKeys={project.slideKeys}
             uploadsEnabled={!!bucket}
             media={media.map((m) => ({
               id: m.id,

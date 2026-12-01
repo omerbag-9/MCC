@@ -92,21 +92,6 @@ export const CONTENT_PAGES: ContentPage[] = [
         ],
       },
       {
-        id: "why",
-        title: "Why choose us",
-        description: "A short text and photo beside the points that set the company apart.",
-        anchor: "/#why-title",
-        toggle: "showWhy",
-        settings: ["strengths"],
-        layout: ["whyTitle", "whyIntro", "strengths", "whyImage"],
-        fields: [
-          toggle("showWhy", "Show the 'Why choose us' section"),
-          text("whyTitle", "Heading"),
-          area("whyIntro", "Text"),
-          image("whyImage", "Photo", "If empty, a featured project's photo is used."),
-        ],
-      },
-      {
         id: "services",
         title: "Services",
         description: "The list of services, each with its photo.",
@@ -119,6 +104,21 @@ export const CONTENT_PAGES: ContentPage[] = [
           toggle("showServices", "Show the services section"),
           text("servicesTitle", "Heading"),
           area("servicesIntro", "Text"),
+        ],
+      },
+      {
+        id: "why",
+        title: "Why choose us",
+        description: "A short text and photo beside the points that set the company apart.",
+        anchor: "/#why-title",
+        toggle: "showWhy",
+        settings: ["strengths"],
+        layout: ["whyTitle", "whyIntro", "strengths", "whyImage"],
+        fields: [
+          toggle("showWhy", "Show the 'Why choose us' section"),
+          text("whyTitle", "Heading"),
+          area("whyIntro", "Text"),
+          image("whyImage", "Photo", "If empty, a featured project's photo is used."),
         ],
       },
       {

@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Gallery, type GalleryItem } from "@/components/site/gallery";
+import { HeroSlideshow } from "@/components/site/hero-slideshow";
 import { NewsTimeline } from "@/components/site/news-timeline";
 import { ArrowRightIcon } from "@/components/site/icons";
 import { Photo, photoPool } from "@/components/site/photo";
 import { formatArea } from "@/components/site/project-card";
 import { Reveal } from "@/components/site/reveal";
-import { getContent, getProjectNews, getPublishedProjectBySlug, getPublishedProjects } from "@/lib/db/queries";
+import { getContent, getProjectNews, getPublishedProjectBySlug, getPublishedProjects, getSettings } from "@/lib/db/queries";
 import { getMediaBase, getSiteUrl } from "@/lib/env";
 import { lines, paragraphs, specRows } from "@/lib/format";
+import { projectSlides, thumbOf } from "@/lib/hero";
 import { mediaUrl } from "@/lib/media";
 import { jsonLdScript, projectJsonLd, shareImage } from "@/lib/seo";
 
@@ -39,12 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const [project, c, mediaBase, siteUrl, allProjects] = await Promise.all([
+  const [project, c, mediaBase, siteUrl, allProjects, settings] = await Promise.all([
     getPublishedProjectBySlug(slug),
     getContent(),
     getMediaBase(),
     getSiteUrl(),
     getPublishedProjects(),
+    getSettings(),
   ]);
   if (!project) notFound();
   const timeline = await getProjectNews(project.id);
@@ -63,6 +66,11 @@ export default async function ProjectPage({ params }: Props) {
   const coverPhoto = pool.next();
   const storyPhoto = project.storyImageKey ?? pool.next() ?? coverPhoto;
   const overviewPhoto = project.overviewImageKey ?? pool.next() ?? storyPhoto;
+  // The header slides through the photos chosen in the admin (else the cover and the next four).
+  const slides = projectSlides(project, images.map((m) => m.key)).map((key) => ({
+    src: mediaUrl(key, mediaBase)!,
+    thumb: mediaUrl(thumbOf(key), mediaBase),
+  }));
 
   const gallery: GalleryItem[] = images.map((m) => ({
     id: m.id,
@@ -99,8 +107,12 @@ export default async function ProjectPage({ params }: Props) {
 
       {/* Header: the project's photograph across the screen, its name, and its key facts along the foot */}
       <section className="relative isolate flex min-h-[480px] flex-col overflow-hidden bg-ink text-paper lg:min-h-[calc(82svh-72px)]">
-        <div className="absolute inset-0 -z-20">
-          <Photo mediaBase={mediaBase} src={coverPhoto} alt={project.title} sizes="100vw" priority className="hero-photo" />
+        <div className="absolute inset-0 -z-20 overflow-hidden">
+          {slides.length > 1 ? (
+            <HeroSlideshow slides={slides} seconds={settings.heroSlideSeconds} alt={project.title} />
+          ) : (
+            <Photo mediaBase={mediaBase} src={coverPhoto} alt={project.title} sizes="100vw" priority className="hero-photo" />
+          )}
         </div>
         <div className="absolute inset-0 -z-10 bg-ink/60" />
         <Reveal className="container-x flex flex-1 flex-col justify-end pt-14 pb-10 lg:pb-14">
@@ -156,6 +168,16 @@ export default async function ProjectPage({ params }: Props) {
           </Reveal>
         </div>
       </section>
+
+      {/* Gallery: every photo of the project, straight after the story (which gives it its top space) */}
+      {gallery.length > 0 && (
+        <section className="pb-16 lg:pb-24" aria-labelledby="gallery-title">
+          <div className="container-x">
+            <h2 id="gallery-title" className="mb-8 text-head font-semibold">{c.projectGalleryTitle}</h2>
+            <Gallery items={gallery} />
+          </div>
+        </section>
+      )}
 
       {/* Overview: every fact in one table on the ink field, with a photograph beside it */}
       {overview.length > 0 && (
@@ -239,15 +261,6 @@ export default async function ProjectPage({ params }: Props) {
                 ))}
               </div>
             </Reveal>
-          </div>
-        </section>
-      )}
-
-      {gallery.length > 0 && (
-        <section className={videos.length > 0 ? "pb-16 lg:pb-24" : "section-y"} aria-labelledby="gallery-title">
-          <div className="container-x">
-            <h2 id="gallery-title" className="mb-8 text-head font-semibold">{c.projectGalleryTitle}</h2>
-            <Gallery items={gallery} />
           </div>
         </section>
       )}

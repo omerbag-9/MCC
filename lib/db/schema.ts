@@ -105,6 +105,11 @@ export const projects = sqliteTable(
     storyImageKey: text("story_image_key"),
     /** Photo for the "Project overview" section; null picks the next photo after that. */
     overviewImageKey: text("overview_image_key"),
+    /**
+     * Photos that slide in the project's card on the projects page and in its page header (media keys).
+     * Empty: the cover and the next photos in gallery order, five in all.
+     */
+    slideKeys: text("slide_keys", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
     /** Only completed projects appear in the public portfolio; the others show in News. */
     status: text("status", { enum: PROJECT_STATUSES }).notNull().default("completed"),
     featured: integer("featured", { mode: "boolean" }).notNull().default(false),

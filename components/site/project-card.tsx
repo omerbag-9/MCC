@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Project } from "@/lib/db/schema";
+import { HeroSlideshow, type HeroSlide } from "./hero-slideshow";
 import { ArrowRightIcon } from "./icons";
 import { Photo } from "./photo";
 
@@ -41,19 +42,48 @@ export function ProjectCard({ project, mediaBase, tall = false }: { project: Pro
  * A large picture card for the projects page: the photograph fills it, the category sits in the
  * top corner, and the title with its facts sits on an ink panel along the bottom edge.
  */
-export function ProjectTile({ project, mediaBase, priority }: { project: Project; mediaBase: string; priority?: boolean }) {
+export function ProjectTile({
+  project,
+  mediaBase,
+  priority,
+  slides = [],
+  seconds = 5,
+  delay = 0,
+}: {
+  project: Project;
+  mediaBase: string;
+  priority?: boolean;
+  /** With two or more, the photos slide one into the next instead of the cover alone. */
+  slides?: HeroSlide[];
+  seconds?: number;
+  /** Milliseconds before the first change, so the cards on screen take turns. */
+  delay?: number;
+}) {
   const facts = [project.location, project.year, formatArea(project.areaM2)].filter(Boolean);
+  const sizes = "(min-width: 768px) 50vw, 100vw";
   return (
     <Link href={`/projects/${project.slug}`} className="group relative block overflow-hidden bg-ink text-paper">
-      <div data-card-media className="aspect-[4/3]">
-        <Photo
-          mediaBase={mediaBase}
-          src={project.coverKey}
-          alt={project.title}
-          priority={priority}
-          sizes="(min-width: 768px) 50vw, 100vw"
-          className="transition-transform duration-[900ms] ease-out group-hover:scale-105"
-        />
+      <div data-card-media className="relative isolate aspect-[4/3] overflow-hidden">
+        {slides.length > 1 ? (
+          <HeroSlideshow
+            slides={slides}
+            seconds={seconds}
+            delay={delay}
+            alt={project.title}
+            sizes={sizes}
+            priority={priority}
+            className="transition-transform duration-[900ms] ease-out group-hover:scale-105"
+          />
+        ) : (
+          <Photo
+            mediaBase={mediaBase}
+            src={project.coverKey}
+            alt={project.title}
+            priority={priority}
+            sizes={sizes}
+            className="transition-transform duration-[900ms] ease-out group-hover:scale-105"
+          />
+        )}
       </div>
       {project.category && (
         <span className="absolute top-0 left-0 bg-paper px-4 py-2 text-small font-semibold text-ink">{project.category}</span>

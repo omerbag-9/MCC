@@ -105,6 +105,22 @@ export const getPublishedProjects = cache(() =>
   }),
 );
 
+/** Every photo of the public projects, as project id → media keys in gallery order (for the card slideshows). */
+export const getPublishedProjectPhotos = cache(() =>
+  safe(new Map<number, string[]>(), async () => {
+    const db = await getDb();
+    const rows = await db
+      .select({ projectId: projectMedia.projectId, key: projectMedia.key })
+      .from(projectMedia)
+      .innerJoin(projects, eq(projects.id, projectMedia.projectId))
+      .where(and(eq(projects.published, true), eq(projects.status, "completed"), eq(projectMedia.type, "image")))
+      .orderBy(asc(projectMedia.projectId), asc(projectMedia.sortOrder), asc(projectMedia.id));
+    const byProject = new Map<number, string[]>();
+    for (const r of rows) byProject.set(r.projectId, [...(byProject.get(r.projectId) ?? []), r.key]);
+    return byProject;
+  }),
+);
+
 export const getFeaturedProjects = cache(() =>
   safe([], async () => {
     const db = await getDb();
