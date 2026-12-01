@@ -38,7 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   heroVideoKey: null,
   heroMode: null,
   heroSlides: [],
-  heroSlideSeconds: 6,
+  heroSlideSeconds: 4,
   aboutTitle: "",
   aboutBody: "",
   strengths: "",

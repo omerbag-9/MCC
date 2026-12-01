@@ -2,13 +2,15 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { uploadMedia } from "@/lib/client/upload";
+import { DEFAULT_SLIDE_SECONDS, SLIDE_SECONDS_MAX, SLIDE_SECONDS_MIN } from "@/lib/hero";
 import { mediaUrl } from "@/lib/media";
 import { useConfirm } from "./confirm";
 import { ProjectPhotoPicker } from "./project-photo-picker";
 
 /** The most photos one slideshow takes; keep in step with SLIDES_MAX in lib/actions/admin.ts. */
 export const SLIDES_MAX = 12;
-const SECONDS = [4, 5, 6, 8, 10, 12];
+/** The choices for the time per photo: every whole second from 1 to 10. */
+const SECONDS = Array.from({ length: SLIDE_SECONDS_MAX - SLIDE_SECONDS_MIN + 1 }, (_, i) => SLIDE_SECONDS_MIN + i);
 const thumbOf = (key: string) => key.replace(/\.(\w+)$/, "-thumb.$1");
 
 /** The home page hero's slideshow, with how long each photo stays. */
@@ -214,7 +216,7 @@ export function SlidesField({
           <span className="font-medium text-ink-soft">Each photo stays</span>
           <select
             name={secondsName}
-            defaultValue={SECONDS.includes(defaultSeconds) ? defaultSeconds : 6}
+            defaultValue={SECONDS.includes(defaultSeconds) ? defaultSeconds : DEFAULT_SLIDE_SECONDS}
             className="field w-auto py-2"
             onChange={async (e) => {
               if (!applyAll) return;
@@ -232,7 +234,7 @@ export function SlidesField({
           >
             {SECONDS.map((s) => (
               <option key={s} value={s}>
-                {s} seconds
+                {s} {s === 1 ? "second" : "seconds"}
               </option>
             ))}
           </select>

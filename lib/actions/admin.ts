@@ -18,10 +18,12 @@ import {
   projects,
   services,
   settings,
+  type Project,
 } from "@/lib/db/schema";
 import { getMediaBase, getMediaBucket } from "@/lib/env";
 import { CONTENT_SECTIONS } from "@/lib/content";
 import { slugify } from "@/lib/format";
+import { DEFAULT_SLIDE_SECONDS, SLIDE_SECONDS_MAX, SLIDE_SECONDS_MIN } from "@/lib/hero";
 import { mapEmbedFromInput } from "@/lib/maps";
 import { MEDIA_KEY_PATTERN, mediaUrl } from "@/lib/media";
 import { FACT_LINK_PAGES } from "@/lib/facts";
@@ -74,6 +76,8 @@ const FIELD_NAMES: Record<string, string> = {
   headerSlideKeys: "Page header slideshow",
   slideSeconds: "Card slideshow time per photo",
   headerSlideSeconds: "Page header time per photo",
+  storySlideKeys: "About the project slideshow",
+  storySlideSeconds: "About the project time per photo",
   heroSlideSeconds: "Time per photo",
   aboutTitle: "About heading",
   aboutBody: "About text",
@@ -109,7 +113,7 @@ async function deleteObjects(keys: (string | null | undefined)[]) {
           .select({ id: projects.id })
           .from(projects)
           .where(
-            sql`${projects.coverKey} = ${key} or ${projects.storyImageKey} = ${key} or ${projects.overviewImageKey} = ${key} or instr(${projects.slideKeys}, ${JSON.stringify(key)}) > 0 or instr(${projects.headerSlideKeys}, ${JSON.stringify(key)}) > 0`,
+            sql`${projects.coverKey} = ${key} or ${projects.storyImageKey} = ${key} or ${projects.overviewImageKey} = ${key} or instr(${projects.slideKeys}, ${JSON.stringify(key)}) > 0 or instr(${projects.headerSlideKeys}, ${JSON.stringify(key)}) > 0 or instr(${projects.storySlideKeys}, ${JSON.stringify(key)}) > 0`,
           )
           .limit(1),
         db.select({ id: services.id }).from(services).where(eq(services.imageKey, key)).limit(1),
@@ -164,7 +168,7 @@ function thumbOf(key: string | null) {
 const SLIDES_MAX = 12;
 
 /** How long each photo of a slideshow stays. */
-const slideSeconds = z.coerce.number().int().min(3).max(20);
+const slideSeconds = z.coerce.number().int().min(SLIDE_SECONDS_MIN).max(SLIDE_SECONDS_MAX);
 
 /** A slideshow's photos, sent by SlidesField as a JSON array of media keys, in order. Absent: not on the form. */
 const slideList = z.preprocess(
@@ -275,7 +279,7 @@ async function saveSiteFields(formData: FormData): Promise<ActionResult> {
         if (!keys.success) return { ok: false, error: `${f.label}: ${keys.error.issues[0]?.message ?? "invalid photos"}` };
         content[f.key] = JSON.stringify(keys.data ?? []);
         const seconds = slideSeconds.safeParse(formData.get(`c_${f.key}Seconds`));
-        content[`${f.key}Seconds`] = String(seconds.success ? seconds.data : 6);
+        content[`${f.key}Seconds`] = String(seconds.success ? seconds.data : DEFAULT_SLIDE_SECONDS);
       } else if (f.kind === "image") {
         if (value && !MEDIA_KEY_PATTERN.test(value)) return { ok: false, error: `${f.label}: invalid image` };
         content[f.key] = value;
@@ -333,9 +337,20 @@ const projectSchema = z.object({
   /** The slideshows of the project's card and page header (only on the edit form). */
   slideKeys: slideList,
   headerSlideKeys: slideList,
+  storySlideKeys: slideList,
   slideSeconds: slideSeconds.optional(),
   headerSlideSeconds: slideSeconds.optional(),
+  storySlideSeconds: slideSeconds.optional(),
 });
+
+/** A project's slideshows: their photo lists, and the form's "use this time for all projects" choices. */
+const SLIDESHOWS = [
+  { keys: "slideKeys", seconds: "slideSeconds" },
+  { keys: "headerSlideKeys", seconds: "headerSlideSeconds" },
+  { keys: "storySlideKeys", seconds: "storySlideSeconds" },
+] as const;
+const slideshowKeys = (p: Pick<Project, "slideKeys" | "headerSlideKeys" | "storySlideKeys"> | null | undefined) =>
+  SLIDESHOWS.flatMap((s) => p?.[s.keys] ?? []);
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 
@@ -362,7 +377,13 @@ export async function createProject(formData: FormData) {
   const slug = await uniqueSlug(db, parsed.data.slug || parsed.data.title);
   const [row] = await db
     .insert(projects)
-    .values({ ...parsed.data, slug })
+    .values({
+      ...parsed.data,
+      slug,
+      slideSeconds: DEFAULT_SLIDE_SECONDS,
+      headerSlideSeconds: DEFAULT_SLIDE_SECONDS,
+      storySlideSeconds: DEFAULT_SLIDE_SECONDS,
+    })
     .returning({ id: projects.id });
   revalidateSite();
   redirect(`/admin/projects/${row.id}?saved=1`);
@@ -373,21 +394,22 @@ export async function updateProject(id: number, formData: FormData): Promise<Act
   const parsed = projectSchema.safeParse(form(formData));
   if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
   const db = await getDb();
-  const previous = await db.query.projects.findFirst({ where: eq(projects.id, id), columns: { slideKeys: true, headerSlideKeys: true } });
+  const previous = await db.query.projects.findFirst({ where: eq(projects.id, id), columns: { slideKeys: true, headerSlideKeys: true, storySlideKeys: true } });
   const slug = await uniqueSlug(db, parsed.data.slug || parsed.data.title, id);
   await db
     .update(projects)
     .set({ ...parsed.data, slug, updatedAt: new Date() })
     .where(eq(projects.id, id));
   // A time per photo the admin chose to use for all projects.
-  const forAll = {
-    ...(formData.get("slideSecondsAll") === "1" && parsed.data.slideSeconds ? { slideSeconds: parsed.data.slideSeconds } : {}),
-    ...(formData.get("headerSlideSecondsAll") === "1" && parsed.data.headerSlideSeconds ? { headerSlideSeconds: parsed.data.headerSlideSeconds } : {}),
-  };
+  const forAll: Partial<Record<(typeof SLIDESHOWS)[number]["seconds"], number>> = {};
+  for (const { seconds } of SLIDESHOWS) {
+    const value = parsed.data[seconds];
+    if (formData.get(`${seconds}All`) === "1" && value) forAll[seconds] = value;
+  }
   if (Object.keys(forAll).length > 0) await db.update(projects).set(forAll);
   // Photos uploaded for a slideshow and then taken out of it go to the trash (unless used elsewhere).
-  const kept = [...(parsed.data.slideKeys ?? previous?.slideKeys ?? []), ...(parsed.data.headerSlideKeys ?? previous?.headerSlideKeys ?? [])];
-  const dropped = [...(previous?.slideKeys ?? []), ...(previous?.headerSlideKeys ?? [])].filter((k) => !kept.includes(k));
+  const kept = SLIDESHOWS.flatMap((s) => parsed.data[s.keys] ?? previous?.[s.keys] ?? []);
+  const dropped = slideshowKeys(previous).filter((k) => !kept.includes(k));
   if (dropped.length) await deleteObjects(dropped.flatMap((k) => [k, thumbOf(k)]));
   revalidateSite();
   return { ok: true };
@@ -397,7 +419,7 @@ export async function deleteProject(id: number) {
   await requireAdmin();
   const db = await getDb();
   const media = await db.query.projectMedia.findMany({ where: eq(projectMedia.projectId, id) });
-  const project = await db.query.projects.findFirst({ where: eq(projects.id, id), columns: { slideKeys: true, headerSlideKeys: true } });
+  const project = await db.query.projects.findFirst({ where: eq(projects.id, id), columns: { slideKeys: true, headerSlideKeys: true, storySlideKeys: true } });
   await db.delete(projectMedia).where(eq(projectMedia.projectId, id));
   // Its news posts stay, as company news.
   await db.update(newsPosts).set({ projectId: null }).where(eq(newsPosts.projectId, id));
@@ -411,7 +433,7 @@ export async function deleteProject(id: number) {
   await deleteObjects([
     ...media.flatMap((m) => [m.key, m.thumbKey]),
     ...tabs.flatMap((t) => [t.imageKey, thumbOf(t.imageKey)]),
-    ...[...(project?.slideKeys ?? []), ...(project?.headerSlideKeys ?? [])].flatMap((k) => [k, thumbOf(k)]),
+    ...slideshowKeys(project).flatMap((k) => [k, thumbOf(k)]),
   ]);
   revalidateSite();
   redirect("/admin/projects?deleted=1");
@@ -551,10 +573,10 @@ export async function deleteMedia(mediaId: number, projectId: number): Promise<A
   if (project?.storyImageKey === media.key) await db.update(projects).set({ storyImageKey: null }).where(eq(projects.id, projectId));
   if (project?.overviewImageKey === media.key) await db.update(projects).set({ overviewImageKey: null }).where(eq(projects.id, projectId));
   // ...and the slideshows stop showing it.
-  if (project && (project.slideKeys.includes(media.key) || project.headerSlideKeys.includes(media.key))) {
+  if (project && slideshowKeys(project).includes(media.key)) {
     await db
       .update(projects)
-      .set({ slideKeys: project.slideKeys.filter((k) => k !== media.key), headerSlideKeys: project.headerSlideKeys.filter((k) => k !== media.key) })
+      .set(Object.fromEntries(SLIDESHOWS.map((sh) => [sh.keys, project[sh.keys].filter((k) => k !== media.key)])))
       .where(eq(projects.id, projectId));
   }
   await deleteObjects([media.key, media.thumbKey]);

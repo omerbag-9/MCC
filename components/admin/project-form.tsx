@@ -1,5 +1,5 @@
 import { PROJECT_STATUSES, type Project } from "@/lib/db/schema";
-import { projectSlides } from "@/lib/hero";
+import { projectSlides, projectStorySlides } from "@/lib/hero";
 import { SlidesField } from "./hero-slides-field";
 import { PROJECT_STATUS_LABEL } from "@/lib/news";
 import { Card, Checkbox, TextArea, TextField } from "./ui";
@@ -14,6 +14,7 @@ export function ProjectFields({
   slideshows?: { mediaBase: string; uploads: boolean; photoKeys: string[] };
 }) {
   const cardFallback = project && slideshows ? projectSlides({ ...project, slideKeys: [] }, slideshows.photoKeys) : [];
+  const storyFallback = project && slideshows ? projectStorySlides({ ...project, storySlideKeys: [] }, slideshows.photoKeys) : [];
   return (
     <div className="space-y-6">
       <Card className="space-y-5">
@@ -89,6 +90,24 @@ export function ProjectFields({
             defaultSeconds={project.headerSlideSeconds}
             applyAll={{ name: "headerSlideSecondsAll", what: "the page header slideshow" }}
             hint="The photos that slide behind the title of this project's page, in this order."
+          />
+          <SlidesField
+            name="storySlideKeys"
+            label="“About the project” slideshow"
+            folder={`projects/${project.slug}`}
+            defaultKeys={project.storySlideKeys}
+            fallbackKeys={storyFallback}
+            fallbackText={
+              storyFallback.length > 1
+                ? `Until you add photos, the section slides through its photo and the next ones of the project (${storyFallback.length} photos).`
+                : "Add at least two photos for the section to slide."
+            }
+            mediaBase={slideshows.mediaBase}
+            enabled={slideshows.uploads}
+            secondsName="storySlideSeconds"
+            defaultSeconds={project.storySlideSeconds}
+            applyAll={{ name: "storySlideSecondsAll", what: "the “About the project” slideshow" }}
+            hint="The photos that slide beside the text of the “About the project” section, in this order."
           />
         </Card>
       )}
