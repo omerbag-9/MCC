@@ -20,6 +20,11 @@ export function heroSlides(s: HeroSettings, featured: { coverKey: string | null 
 /** The smaller copy saved beside every uploaded photo (lib/media.ts). */
 export const thumbOf = (key: string | null) => (key ? key.replace(/\.(\w+)$/, "-thumb.$1") : null);
 
+/** The time per photo a slideshow can have, in seconds, and what a new one starts at. */
+export const SLIDE_SECONDS_MIN = 1;
+export const SLIDE_SECONDS_MAX = 10;
+export const DEFAULT_SLIDE_SECONDS = 4;
+
 /** How many photos slide when none is chosen for a project. */
 export const PROJECT_SLIDES = 5;
 
@@ -37,6 +42,20 @@ export function projectHeaderSlides(p: { coverKey: string | null; slideKeys: str
   return p.headerSlideKeys.length > 0 ? p.headerSlideKeys : projectSlides(p, photoKeys);
 }
 
+/**
+ * The photos of the "About the project" section: those chosen for it in the admin; else the photo
+ * chosen for the section (or the first after the cover) and the next ones, five in all, leaving out
+ * the cover and the overview's photo.
+ */
+export function projectStorySlides(
+  p: { coverKey: string | null; storyImageKey: string | null; overviewImageKey: string | null; storySlideKeys: string[] },
+  photoKeys: string[],
+): string[] {
+  if (p.storySlideKeys.length > 0) return p.storySlideKeys;
+  const others = photoKeys.filter((k) => k !== p.coverKey && k !== p.overviewImageKey);
+  return Array.from(new Set([p.storyImageKey, ...others].filter((k): k is string => !!k))).slice(0, PROJECT_SLIDES);
+}
+
 /** The photos of a slideshow saved in Website content (a JSON array of media keys). */
 export function contentSlides(value: string | undefined): string[] {
   try {
@@ -47,8 +66,11 @@ export function contentSlides(value: string | undefined): string[] {
   }
 }
 
-/** Seconds per photo saved in Website content, kept within what the admin offers. */
-export function contentSeconds(value: string | undefined): number {
+/** Seconds per photo, kept within what the admin offers (a saved value or a number from the database). */
+export function slideSeconds(value: string | number | null | undefined): number {
   const n = Number(value);
-  return Number.isInteger(n) && n >= 3 && n <= 20 ? n : 6;
+  return Number.isInteger(n) && n >= SLIDE_SECONDS_MIN && n <= SLIDE_SECONDS_MAX ? n : DEFAULT_SLIDE_SECONDS;
 }
+
+/** Seconds per photo saved in Website content. */
+export const contentSeconds = (value: string | undefined) => slideSeconds(value);

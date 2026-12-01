@@ -7,7 +7,7 @@ import { ProjectsBrowser } from "@/components/site/projects-browser";
 import { Reveal } from "@/components/site/reveal";
 import { getContent, getPublishedProjectPhotos, getPublishedProjects, getSettings } from "@/lib/db/queries";
 import { getMediaBase } from "@/lib/env";
-import { contentSeconds, contentSlides, projectSlides, thumbOf } from "@/lib/hero";
+import { contentSeconds, contentSlides, projectSlides, slideSeconds, thumbOf } from "@/lib/hero";
 import { mediaUrl } from "@/lib/media";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -108,7 +108,7 @@ export default async function ProjectsPage() {
                     mediaBase={mediaBase}
                     priority={order < 2}
                     slides={slidesOf(p)}
-                    seconds={p.slideSeconds}
+                    seconds={slideSeconds(p.slideSeconds)}
                     delay={(order % 4) * 1500}
                   />
                 ),

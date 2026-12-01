@@ -11,7 +11,7 @@ import { Reveal } from "@/components/site/reveal";
 import { getContent, getProjectNews, getPublishedProjectBySlug, getPublishedProjects } from "@/lib/db/queries";
 import { getMediaBase, getSiteUrl } from "@/lib/env";
 import { lines, paragraphs, specRows } from "@/lib/format";
-import { projectHeaderSlides, thumbOf } from "@/lib/hero";
+import { projectHeaderSlides, projectStorySlides, slideSeconds, thumbOf } from "@/lib/hero";
 import { mediaUrl } from "@/lib/media";
 import { jsonLdScript, projectJsonLd, shareImage } from "@/lib/seo";
 
@@ -66,10 +66,11 @@ export default async function ProjectPage({ params }: Props) {
   const storyPhoto = project.storyImageKey ?? pool.next() ?? coverPhoto;
   const overviewPhoto = project.overviewImageKey ?? pool.next() ?? storyPhoto;
   // The header slides through the photos chosen for it in the admin (else the card's).
-  const slides = projectHeaderSlides(project, images.map((m) => m.key)).map((key) => ({
-    src: mediaUrl(key, mediaBase)!,
-    thumb: mediaUrl(thumbOf(key), mediaBase),
-  }));
+  const photoKeys = images.map((m) => m.key);
+  const toSlide = (key: string) => ({ src: mediaUrl(key, mediaBase)!, thumb: mediaUrl(thumbOf(key), mediaBase) });
+  const slides = projectHeaderSlides(project, photoKeys).map(toSlide);
+  // "About the project" slides too: the photos chosen for it, else its photo and the next ones.
+  const storySlides = projectStorySlides(project, photoKeys).map(toSlide);
 
   const gallery: GalleryItem[] = images.map((m) => ({
     id: m.id,
@@ -110,7 +111,7 @@ export default async function ProjectPage({ params }: Props) {
       <section className="relative isolate flex min-h-[480px] flex-col overflow-hidden bg-ink text-paper lg:min-h-[calc(82svh-72px)]">
         <div className="absolute inset-0 -z-20 overflow-hidden">
           {slides.length > 1 ? (
-            <HeroSlideshow slides={slides} seconds={project.headerSlideSeconds} alt={project.title} />
+            <HeroSlideshow slides={slides} seconds={slideSeconds(project.headerSlideSeconds)} alt={project.title} />
           ) : (
             <Photo mediaBase={mediaBase} src={coverPhoto} alt={project.title} sizes="100vw" priority className="hero-photo" />
           )}
@@ -163,8 +164,18 @@ export default async function ProjectPage({ params }: Props) {
           </Reveal>
           <Reveal className="relative lg:col-span-6">
             <div className="absolute top-6 right-0 bottom-0 left-6 bg-ink lg:top-10 lg:left-10" aria-hidden />
-            <div className="relative mr-6 mb-6 aspect-[4/3] overflow-hidden bg-sand lg:mr-10 lg:mb-10 lg:aspect-[5/4]">
-              <Photo mediaBase={mediaBase} src={storyPhoto} alt={project.title} sizes="(min-width: 1024px) 45vw, 100vw" />
+            <div className="relative isolate mr-6 mb-6 aspect-[4/3] overflow-hidden bg-sand lg:mr-10 lg:mb-10 lg:aspect-[5/4]">
+              {storySlides.length > 1 ? (
+                <HeroSlideshow
+                  slides={storySlides}
+                  seconds={slideSeconds(project.storySlideSeconds)}
+                  alt={project.title}
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  priority={false}
+                />
+              ) : (
+                <Photo mediaBase={mediaBase} src={storyPhoto} alt={project.title} sizes="(min-width: 1024px) 45vw, 100vw" />
+              )}
             </div>
           </Reveal>
         </div>

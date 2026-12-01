@@ -23,7 +23,7 @@ import {
 } from "@/lib/db/queries";
 import { getMediaBase, getSiteUrl, getVar } from "@/lib/env";
 import { lines, paragraphs } from "@/lib/format";
-import { heroModeOf, heroSlides, thumbOf } from "@/lib/hero";
+import { heroModeOf, heroSlides, slideSeconds, thumbOf } from "@/lib/hero";
 import { mediaUrl } from "@/lib/media";
 import { mapsLink } from "@/lib/maps";
 import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
@@ -72,7 +72,7 @@ export default async function HomePage() {
       <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col overflow-hidden bg-ink text-paper lg:min-h-[calc(100svh-112px)]">
         <div className="absolute inset-0 -z-20 overflow-hidden">
           {slides.length > 1 ? (
-            <HeroSlideshow slides={slides} seconds={settings.heroSlideSeconds} alt={settings.companyName} />
+            <HeroSlideshow slides={slides} seconds={slideSeconds(settings.heroSlideSeconds)} alt={settings.companyName} />
           ) : heroVideo ? (
             <HeroVideo src={heroVideo} poster={mediaUrl(heroPhoto, mediaBase)} />
           ) : (

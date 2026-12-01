@@ -112,9 +112,15 @@ export const projects = sqliteTable(
     slideKeys: text("slide_keys", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
     /** Photos that slide behind the title of the project's page, in order. Empty: the card's. */
     headerSlideKeys: text("header_slide_keys", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
-    /** Seconds each photo stays in the card's slideshow, and in the page header's. */
+    /** Photos that slide in the "About the project" section, in order. Empty: the section's photo and the next ones. */
+    storySlideKeys: text("story_slide_keys", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    /**
+     * Seconds each photo stays in the card's, the page header's and the "About the project" slideshows
+     * (1 to 10). A new project starts at DEFAULT_SLIDE_SECONDS (lib/hero.ts), set when it is created.
+     */
     slideSeconds: integer("slide_seconds").notNull().default(6),
     headerSlideSeconds: integer("header_slide_seconds").notNull().default(6),
+    storySlideSeconds: integer("story_slide_seconds").notNull().default(4),
     /** Only completed projects appear in the public portfolio; the others show in News. */
     status: text("status", { enum: PROJECT_STATUSES }).notNull().default("completed"),
     featured: integer("featured", { mode: "boolean" }).notNull().default(false),
