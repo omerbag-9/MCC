@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { uploadMedia } from "@/lib/client/upload";
 import { mediaUrl } from "@/lib/media";
+import { useConfirm } from "./confirm";
 import { ProjectPhotoPicker } from "./project-photo-picker";
 
 /** The most photos one slideshow takes; keep in step with SLIDES_MAX in lib/actions/admin.ts. */
@@ -60,6 +61,7 @@ export function SlidesField({
   hint,
   secondsName,
   defaultSeconds,
+  applyAll,
 }: {
   name: string;
   label?: string;
@@ -76,12 +78,19 @@ export function SlidesField({
   /** The form field for how long each photo stays, in seconds (a choice beside the buttons). */
   secondsName: string;
   defaultSeconds: number;
+  /**
+   * When set, changing the time per photo asks whether it is for this item only or for all of them
+   * (all projects); the answer is sent as "1" in a hidden input of this name.
+   */
+  applyAll?: { name: string; what: string };
 }) {
   const MAX = SLIDES_MAX;
   const [keys, setKeys] = useState(defaultKeys);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const hidden = useRef<HTMLInputElement>(null);
+  const [toAll, setToAll] = useState(false);
+  const { confirm, dialog } = useConfirm();
   const id = `slides-${useId().replace(/:/g, "")}`;
 
   // Tell the surrounding form (EditorForm) that something changed, and follow its Discard (reset).
@@ -92,7 +101,10 @@ export function SlidesField({
   useEffect(() => {
     const form = hidden.current?.form;
     if (!form) return;
-    const onReset = () => setKeys(defaultKeys);
+    const onReset = () => {
+      setKeys(defaultKeys);
+      setToAll(false);
+    };
     form.addEventListener("reset", onReset);
     return () => form.removeEventListener("reset", onReset);
   }, [defaultKeys]);
@@ -128,6 +140,8 @@ export function SlidesField({
     <div>
       <span className="label">{label}</span>
       <input ref={hidden} type="hidden" name={name} value={JSON.stringify(keys)} />
+      {applyAll && <input type="hidden" name={applyAll.name} value={toAll ? "1" : ""} />}
+      {dialog}
 
       {keys.length > 0 ? (
         <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -198,7 +212,24 @@ export function SlidesField({
         )}
         <label className="ml-auto flex items-center gap-2 text-sm">
           <span className="font-medium text-ink-soft">Each photo stays</span>
-          <select name={secondsName} defaultValue={SECONDS.includes(defaultSeconds) ? defaultSeconds : 6} className="field w-auto py-2">
+          <select
+            name={secondsName}
+            defaultValue={SECONDS.includes(defaultSeconds) ? defaultSeconds : 6}
+            className="field w-auto py-2"
+            onChange={async (e) => {
+              if (!applyAll) return;
+              const seconds = e.target.value;
+              const all = await confirm({
+                title: `Use ${seconds} seconds for all projects?`,
+                body: `Each photo of ${applyAll.what} will stay ${seconds} seconds. Choose whether that is for every project or this one only. It is saved when you press Save.`,
+                confirm: "All projects",
+                cancel: "This project only",
+                danger: false,
+              });
+              setToAll(all);
+              requestAnimationFrame(() => hidden.current?.dispatchEvent(new Event("input", { bubbles: true })));
+            }}
+          >
             {SECONDS.map((s) => (
               <option key={s} value={s}>
                 {s} seconds
@@ -211,6 +242,7 @@ export function SlidesField({
         {hint ??
           `Up to ${MAX} wide photos, at least 1920px. They change by themselves, fading from one to the next, in this order. Visitors who ask their device for less motion see the first photo only.`}
       </p>
+      {toAll && <p className="mt-1.5 text-sm font-medium text-ink">This time per photo will be used for all projects when you save.</p>}
       {error && <p className="mt-1.5 text-sm text-red-700">{error}</p>}
     </div>
   );
