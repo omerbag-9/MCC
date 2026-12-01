@@ -4,8 +4,10 @@ import { Photo, photoPool } from "@/components/site/photo";
 import { formatArea, ProjectTile } from "@/components/site/project-card";
 import { ProjectsBrowser } from "@/components/site/projects-browser";
 import { Reveal } from "@/components/site/reveal";
-import { getContent, getPublishedProjects, getSettings } from "@/lib/db/queries";
+import { getContent, getPublishedProjectPhotos, getPublishedProjects, getSettings } from "@/lib/db/queries";
 import { getMediaBase } from "@/lib/env";
+import { projectSlides, thumbOf } from "@/lib/hero";
+import { mediaUrl } from "@/lib/media";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
@@ -17,7 +19,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProjectsPage() {
-  const [projects, settings, c, mediaBase] = await Promise.all([getPublishedProjects(), getSettings(), getContent(), getMediaBase()]);
+  const [projects, settings, c, mediaBase, photos] = await Promise.all([
+    getPublishedProjects(),
+    getSettings(),
+    getContent(),
+    getMediaBase(),
+    getPublishedProjectPhotos(),
+  ]);
+  const slidesOf = (p: (typeof projects)[number]) =>
+    projectSlides(p, photos.get(p.id) ?? []).map((key) => ({ src: mediaUrl(key, mediaBase)!, thumb: mediaUrl(thumbOf(key), mediaBase) }));
 
   // The record, computed from the published projects themselves.
   const area = projects.reduce((sum, p) => sum + (p.areaM2 ?? 0), 0);
@@ -80,7 +90,17 @@ export default async function ProjectsPage() {
                 year: p.year,
                 area: p.areaM2,
                 order,
-                node: <ProjectTile project={p} mediaBase={mediaBase} priority={order < 2} />,
+                // Neighbouring cards change a beat apart rather than all at once.
+                node: (
+                  <ProjectTile
+                    project={p}
+                    mediaBase={mediaBase}
+                    priority={order < 2}
+                    slides={slidesOf(p)}
+                    seconds={settings.heroSlideSeconds}
+                    delay={(order % 4) * 1500}
+                  />
+                ),
               }))}
             />
           )}

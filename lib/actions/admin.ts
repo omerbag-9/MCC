@@ -473,6 +473,25 @@ export async function setSectionPhoto(section: PhotoSection, mediaId: number | n
   return { ok: true };
 }
 
+/** Adds one of the project's photos to the slideshow of its card and page header, or takes it out. */
+export async function setSlidePhoto(mediaId: number, projectId: number, on: boolean): Promise<ActionResult> {
+  await requireAdmin();
+  const db = await getDb();
+  const [media, project] = await Promise.all([
+    db.query.projectMedia.findFirst({ where: and(eq(projectMedia.id, mediaId), eq(projectMedia.projectId, projectId)) }),
+    db.query.projects.findFirst({ where: eq(projects.id, projectId), columns: { slideKeys: true } }),
+  ]);
+  if (!project) return { ok: false, error: "Project not found" };
+  if (media?.type !== "image") return { ok: false, error: "Only a photo can slide" };
+  const rest = project.slideKeys.filter((k) => k !== media.key);
+  await db
+    .update(projects)
+    .set({ slideKeys: on ? [...rest, media.key] : rest, updatedAt: new Date() })
+    .where(eq(projects.id, projectId));
+  revalidateSite();
+  return { ok: true };
+}
+
 export async function deleteMedia(mediaId: number, projectId: number): Promise<ActionResult> {
   await requireAdmin();
   const db = await getDb();
@@ -492,6 +511,9 @@ export async function deleteMedia(mediaId: number, projectId: number): Promise<A
   // A section that showed this photo goes back to automatic.
   if (project?.storyImageKey === media.key) await db.update(projects).set({ storyImageKey: null }).where(eq(projects.id, projectId));
   if (project?.overviewImageKey === media.key) await db.update(projects).set({ overviewImageKey: null }).where(eq(projects.id, projectId));
+  if (project?.slideKeys.includes(media.key)) {
+    await db.update(projects).set({ slideKeys: project.slideKeys.filter((k) => k !== media.key) }).where(eq(projects.id, projectId));
+  }
   await deleteObjects([media.key, media.thumbKey]);
   revalidateSite();
   return { ok: true };

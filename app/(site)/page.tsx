@@ -23,14 +23,12 @@ import {
 } from "@/lib/db/queries";
 import { getMediaBase, getSiteUrl, getVar } from "@/lib/env";
 import { lines, paragraphs } from "@/lib/format";
-import { heroModeOf, heroSlides } from "@/lib/hero";
+import { heroModeOf, heroSlides, thumbOf } from "@/lib/hero";
 import { mediaUrl } from "@/lib/media";
 import { mapsLink } from "@/lib/maps";
 import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-const thumbOf = (key: string | null) => (key ? key.replace(/\.(\w+)$/, "-thumb.$1") : null);
 
 export default async function HomePage() {
   const [settings, c, services, featured, factTabs, clients, news, mediaBase, siteUrl, turnstileSiteKey] = await Promise.all([
@@ -157,6 +155,29 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Services: the list and the selected service's photograph, on navy */}
+      {c.on("showServices") && services.length > 0 && (
+        <section id="services" className="section-y bg-ink text-paper">
+          <div className="container-x">
+            <Reveal className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
+              <h2 className="text-head font-semibold lg:col-span-5">{c.servicesTitle}</h2>
+              {c.servicesIntro && <p className="max-w-xl text-on-navy-muted lg:col-span-7">{c.servicesIntro}</p>}
+            </Reveal>
+            <Reveal>
+              <ServicesExplorer
+                items={services.map((s) => ({
+                  id: s.id,
+                  title: s.title,
+                  description: s.description,
+                  src: mediaUrl(s.imageKey, mediaBase),
+                  thumb: mediaUrl(thumbOf(s.imageKey), mediaBase),
+                }))}
+              />
+            </Reveal>
+          </div>
+        </section>
+      )}
+
       {/* Why choose us: the points beside a photograph, on a tone step */}
       {c.on("showWhy") && strengths.length > 0 && (
         <section className="section-y bg-sand" aria-labelledby="why-title">
@@ -177,29 +198,6 @@ export default async function HomePage() {
                   {t}
                 </p>
               ))}
-            </Reveal>
-          </div>
-        </section>
-      )}
-
-      {/* Services: the list and the selected service's photograph, on navy */}
-      {c.on("showServices") && services.length > 0 && (
-        <section id="services" className="section-y bg-ink text-paper">
-          <div className="container-x">
-            <Reveal className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
-              <h2 className="text-head font-semibold lg:col-span-5">{c.servicesTitle}</h2>
-              {c.servicesIntro && <p className="max-w-xl text-on-navy-muted lg:col-span-7">{c.servicesIntro}</p>}
-            </Reveal>
-            <Reveal>
-              <ServicesExplorer
-                items={services.map((s) => ({
-                  id: s.id,
-                  title: s.title,
-                  description: s.description,
-                  src: mediaUrl(s.imageKey, mediaBase),
-                  thumb: mediaUrl(thumbOf(s.imageKey), mediaBase),
-                }))}
-              />
             </Reveal>
           </div>
         </section>
