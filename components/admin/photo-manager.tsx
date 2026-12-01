@@ -15,7 +15,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { addProjectMedia, deleteMedia, reorderMedia, setCover, setSectionPhoto, setSlidePhoto, updateMediaAlt, type PhotoSection } from "@/lib/actions/admin";
+import { addProjectMedia, deleteMedia, reorderMedia, setCover, setSectionPhoto, updateMediaAlt, type PhotoSection } from "@/lib/actions/admin";
 import { uploadMedia } from "@/lib/client/upload";
 import { toast } from "./toast";
 
@@ -35,8 +35,6 @@ const SLOTS: { slot: Slot; label: string; badge: string }[] = [
 function Tile({
   m,
   slots,
-  inSlides,
-  onSlides,
   onSlot,
   onClearSlot,
   onDelete,
@@ -45,9 +43,6 @@ function Tile({
   m: ManagedMedia;
   /** The page sections this photo is chosen for. */
   slots: Slot[];
-  /** Ticked to slide in the project's card and page header. */
-  inSlides: boolean;
-  onSlides: (on: boolean) => void;
   onSlot: (slot: Slot) => void;
   onClearSlot: (slot: PhotoSection) => void;
   onDelete: () => void;
@@ -74,9 +69,8 @@ function Tile({
         ) : (
           <video src={m.src} muted preload="metadata" className="size-full object-cover" />
         )}
-        {(slots.length > 0 || inSlides) && (
+        {slots.length > 0 && (
           <div className="absolute top-2 left-2 flex flex-wrap gap-1">
-            {inSlides && <span className="bg-brand-soft px-2 py-1 text-xs font-semibold text-ink">Slideshow</span>}
             {SLOTS.filter((s) => slots.includes(s.slot)).map((s) => (
               <span key={s.slot} className="flex items-center bg-ink text-xs font-semibold text-paper">
                 <span className="px-2 py-1">{s.badge}</span>
@@ -99,12 +93,6 @@ function Tile({
         {m.type === "video" && <span className="absolute top-2 right-2 bg-ink/80 px-2 py-1 text-xs text-paper">Video</span>}
       </div>
       <div className="space-y-1 p-2">
-        {m.type === "image" && (
-          <label className="flex cursor-pointer items-center gap-2 px-1 py-1 text-xs font-semibold">
-            <input type="checkbox" checked={inSlides} onChange={(e) => onSlides(e.target.checked)} className="size-4 accent-ink" />
-            In the slideshow
-          </label>
-        )}
         {editing ? (
           <form
             className="flex gap-1"
@@ -157,7 +145,6 @@ export function PhotoManager({
   coverKey,
   storyKey,
   overviewKey,
-  slideKeys,
   media,
   uploadsEnabled,
 }: {
@@ -168,8 +155,6 @@ export function PhotoManager({
   /** Photos chosen for the "About the project" and "Project overview" sections (null: automatic). */
   storyKey: string | null;
   overviewKey: string | null;
-  /** Photos ticked to slide in the project's card and page header (none: the first five). */
-  slideKeys: string[];
   media: ManagedMedia[];
   uploadsEnabled: boolean;
 }) {
@@ -181,12 +166,6 @@ export function PhotoManager({
   if (media !== prevMedia) {
     setPrevMedia(media);
     setItems(media);
-  }
-  const [slides, setSlides] = useState(slideKeys);
-  const [prevSlides, setPrevSlides] = useState(slideKeys);
-  if (slideKeys !== prevSlides) {
-    setPrevSlides(slideKeys);
-    setSlides(slideKeys);
   }
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [over, setOver] = useState(false);
@@ -340,18 +319,6 @@ export function PhotoManager({
                 slots={([["cover", coverKey], ["story", storyKey], ["overview", overviewKey]] as [Slot, string | null][])
                   .filter(([, k]) => k === m.key)
                   .map(([s]) => s)}
-                inSlides={slides.includes(m.key)}
-                onSlides={async (on) => {
-                  const prev = slides;
-                  setSlides(on ? [...prev, m.key] : prev.filter((k) => k !== m.key));
-                  const r = await setSlidePhoto(m.id, projectId, on).catch(() => null);
-                  if (r?.ok) toast(on ? "Added to the slideshow" : "Taken out of the slideshow");
-                  else {
-                    setSlides(prev);
-                    toast((r && !r.ok && r.error) || "Could not update the slideshow");
-                  }
-                  router.refresh();
-                }}
                 onSlot={async (slot) => {
                   const r = await (slot === "cover" ? setCover(m.id, projectId) : setSectionPhoto(slot, m.id, projectId)).catch(() => null);
                   const label = SLOTS.find((s) => s.slot === slot)!.label;
@@ -404,8 +371,7 @@ export function PhotoManager({
       )}
       {items.some((m) => m.type === "image") && (
         <p className="text-xs text-muted">
-          Tick <strong>In the slideshow</strong> on the photos that should slide in the project&rsquo;s card on the Projects page and behind the title of its page, in gallery order.{" "}
-          {slides.length === 0 ? "None is ticked, so the cover and the next four photos slide." : `${slides.length} ticked.`}
+          The photos that slide in the project&rsquo;s card and page header are chosen under <strong>Details</strong>, in the slideshow fields.
         </p>
       )}
       {items.length > 1 && (

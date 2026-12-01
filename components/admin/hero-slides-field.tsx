@@ -5,14 +5,12 @@ import { uploadMedia } from "@/lib/client/upload";
 import { mediaUrl } from "@/lib/media";
 import { ProjectPhotoPicker } from "./project-photo-picker";
 
-const MAX = 12;
+/** The most photos one slideshow takes; keep in step with SLIDES_MAX in lib/actions/admin.ts. */
+export const SLIDES_MAX = 12;
 const SECONDS = [4, 5, 6, 8, 10, 12];
 const thumbOf = (key: string) => key.replace(/\.(\w+)$/, "-thumb.$1");
 
-/**
- * The hero slideshow's photos: uploaded here or chosen from the projects, put in order with the
- * arrows, and how long each one stays. The list is saved as JSON in a hidden input.
- */
+/** The home page hero's slideshow, with how long each photo stays. */
 export function HeroSlidesField({
   defaultKeys,
   defaultSeconds,
@@ -27,11 +25,64 @@ export function HeroSlidesField({
   mediaBase: string;
   enabled: boolean;
 }) {
+  return (
+    <SlidesField
+      name="heroSlides"
+      folder="site/hero/slides"
+      defaultKeys={defaultKeys}
+      fallbackKeys={fallbackKeys}
+      fallbackText={
+        fallbackKeys.length > 1
+          ? `Until you add some, the slideshow uses the background photo and the featured projects' covers (${fallbackKeys.length} photos).`
+          : "Add at least two photos for the slideshow to move."
+      }
+      mediaBase={mediaBase}
+      enabled={enabled}
+      secondsName="heroSlideSeconds"
+      defaultSeconds={defaultSeconds}
+    />
+  );
+}
+
+/**
+ * The photos of one slideshow: uploaded here or chosen from the projects, put in order with the
+ * arrows. The list is saved as JSON in a hidden input named `name`, so it saves with its form.
+ */
+export function SlidesField({
+  name,
+  label = "Slideshow photos",
+  folder,
+  defaultKeys,
+  fallbackKeys,
+  fallbackText,
+  mediaBase,
+  enabled,
+  hint,
+  secondsName,
+  defaultSeconds,
+}: {
+  name: string;
+  label?: string;
+  /** Upload folder in the bucket (see UPLOAD_PATH_PATTERN in lib/uploads.ts). */
+  folder: string;
+  defaultKeys: string[];
+  /** What the slideshow shows while no photo is chosen, previewed small (may be empty). */
+  fallbackKeys: string[];
+  /** Says what those are. */
+  fallbackText: string;
+  mediaBase: string;
+  enabled: boolean;
+  hint?: string;
+  /** The form field for how long each photo stays, in seconds (a choice beside the buttons). */
+  secondsName: string;
+  defaultSeconds: number;
+}) {
+  const MAX = SLIDES_MAX;
   const [keys, setKeys] = useState(defaultKeys);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const hidden = useRef<HTMLInputElement>(null);
-  const id = `hero-slides-${useId().replace(/:/g, "")}`;
+  const id = `slides-${useId().replace(/:/g, "")}`;
 
   // Tell the surrounding form (EditorForm) that something changed, and follow its Discard (reset).
   const change = (next: string[]) => {
@@ -61,7 +112,7 @@ export function HeroSlidesField({
     try {
       for (const [i, file] of files.entries()) {
         setBusy(files.length > 1 ? `Uploading ${i + 1} of ${files.length}…` : "Uploading…");
-        uploaded.push((await uploadMedia(file, "site/hero/slides")).key);
+        uploaded.push((await uploadMedia(file, folder)).key);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
@@ -75,8 +126,8 @@ export function HeroSlidesField({
 
   return (
     <div>
-      <span className="label">Slideshow photos</span>
-      <input ref={hidden} type="hidden" name="heroSlides" value={JSON.stringify(keys)} />
+      <span className="label">{label}</span>
+      <input ref={hidden} type="hidden" name={name} value={JSON.stringify(keys)} />
 
       {keys.length > 0 ? (
         <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -105,9 +156,7 @@ export function HeroSlidesField({
         <div className="rounded-md bg-sand px-4 py-3 text-sm">
           <p className="font-medium">No photos chosen yet.</p>
           <p className="mt-0.5 text-muted">
-            {fallbackKeys.length > 1
-              ? `Until you add some, the slideshow uses the background photo and the featured projects' covers (${fallbackKeys.length} photos).`
-              : "Add at least two photos for the slideshow to move."}
+            {fallbackText}
           </p>
           {fallbackKeys.length > 1 && (
             <div className="mt-2 flex gap-1.5 opacity-60">
@@ -149,7 +198,7 @@ export function HeroSlidesField({
         )}
         <label className="ml-auto flex items-center gap-2 text-sm">
           <span className="font-medium text-ink-soft">Each photo stays</span>
-          <select name="heroSlideSeconds" defaultValue={SECONDS.includes(defaultSeconds) ? defaultSeconds : 6} className="field w-auto py-2">
+          <select name={secondsName} defaultValue={SECONDS.includes(defaultSeconds) ? defaultSeconds : 6} className="field w-auto py-2">
             {SECONDS.map((s) => (
               <option key={s} value={s}>
                 {s} seconds
@@ -159,8 +208,8 @@ export function HeroSlidesField({
         </label>
       </div>
       <p className="mt-1.5 text-xs text-muted">
-        Up to {MAX} wide photos, at least 1920px. They change by themselves, fading from one to the next, in this order. Visitors who
-        ask their device for less motion see the first photo only.
+        {hint ??
+          `Up to ${MAX} wide photos, at least 1920px. They change by themselves, fading from one to the next, in this order. Visitors who ask their device for less motion see the first photo only.`}
       </p>
       {error && <p className="mt-1.5 text-sm text-red-700">{error}</p>}
     </div>

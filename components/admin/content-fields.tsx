@@ -1,7 +1,9 @@
+import { SlidesField } from "@/components/admin/hero-slides-field";
 import { ImageField } from "@/components/admin/image-field";
 import { Checkbox, TextArea, TextField } from "@/components/admin/ui";
 import type { ContentField, ContentSection } from "@/lib/content";
 import { slugify } from "@/lib/format";
+import { contentSeconds, contentSlides } from "@/lib/hero";
 
 /** One field of a form grid: short texts and photos can sit two to a row, the rest take a row. */
 export type FieldItem = { key: string; kind: "text" | "image" | "wide"; node: React.ReactNode };
@@ -31,6 +33,25 @@ export function contentItem(f: ContentField, saved: Record<string, string>, medi
   const name = `c_${f.key}`;
   const value = saved[f.key];
   if (f.kind === "toggle") return { key: f.key, kind: "wide", node: <Checkbox name={name} label={f.label} defaultChecked={value !== "0"} /> };
+  if (f.kind === "slides")
+    return {
+      key: f.key,
+      kind: "wide",
+      node: (
+        <SlidesField
+          name={name}
+          label={f.label}
+          folder={`site/pages/${slugify(f.key.replace(/([a-z])([A-Z])/g, "$1-$2"))}`}
+          defaultKeys={contentSlides(value)}
+          fallbackKeys={[]}
+          fallbackText={f.hint ?? "Add at least two photos for the slideshow to move."}
+          mediaBase={mediaBase}
+          enabled={uploads}
+          secondsName={`${name}Seconds`}
+          defaultSeconds={contentSeconds(saved[`${f.key}Seconds`])}
+        />
+      ),
+    };
   if (f.kind === "image")
     return {
       key: f.key,

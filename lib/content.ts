@@ -7,7 +7,8 @@
  * {company} is replaced by the company name. A switch never saved counts as on.
  */
 
-export type ContentKind = "text" | "textarea" | "image" | "toggle";
+/** "slides": a slideshow's photos (a JSON array of media keys), with its seconds per photo saved as `<key>Seconds`. */
+export type ContentKind = "text" | "textarea" | "image" | "toggle" | "slides";
 
 export type ContentField = {
   key: string;
@@ -58,6 +59,7 @@ export type ContentPage = { id: string; title: string; href: string; description
 const text = (key: string, label: string, hint?: string): ContentField => ({ key, label, kind: "text", hint });
 const area = (key: string, label: string, hint?: string): ContentField => ({ key, label, kind: "textarea", hint });
 const image = (key: string, label: string, hint?: string): ContentField => ({ key, label, kind: "image", hint });
+const slides = (key: string, label: string, hint?: string): ContentField => ({ key, label, kind: "slides", hint });
 /** A switch; one never saved counts as on. */
 const toggle = (key: string, label: string): ContentField => ({ key, label, kind: "toggle" });
 
@@ -289,7 +291,7 @@ export const CONTENT_PAGES: ContentPage[] = [
         fields: [
           text("projectsTitle", "Heading"),
           area("projectsIntro", "Text under the heading"),
-          image("projectsImage", "Header photo", "Shown first, then the header slides through each project's cover. If empty, it starts with the first project's cover."),
+          slides("projectsSlides", "Header slideshow", "Until you add photos, the header slides through each project's cover."),
           text("projectsEmpty", "Text when no project is published"),
         ],
       },
@@ -386,6 +388,10 @@ export function resolveContent(saved: Record<string, string> | null | undefined,
     const v = saved?.[f.key];
     if (f.kind === "toggle") values[f.key] = v === "0" ? "0" : "1";
     else if (f.kind === "image") values[f.key] = v ?? "";
+    else if (f.kind === "slides") {
+      values[f.key] = v || "[]";
+      values[`${f.key}Seconds`] = saved?.[`${f.key}Seconds`] || "6";
+    }
     else values[f.key] = (v ?? "").replaceAll("{company}", companyName);
   }
   return Object.assign(values, { on: (key: string) => values[key] === "1" }) as Content;

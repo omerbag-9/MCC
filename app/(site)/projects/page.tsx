@@ -7,7 +7,7 @@ import { ProjectsBrowser } from "@/components/site/projects-browser";
 import { Reveal } from "@/components/site/reveal";
 import { getContent, getPublishedProjectPhotos, getPublishedProjects, getSettings } from "@/lib/db/queries";
 import { getMediaBase } from "@/lib/env";
-import { projectSlides, thumbOf } from "@/lib/hero";
+import { contentSeconds, contentSlides, projectSlides, thumbOf } from "@/lib/hero";
 import { mediaUrl } from "@/lib/media";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,11 +40,13 @@ export default async function ProjectsPage() {
     sectors > 1 && { value: String(sectors), label: "Sectors" },
     years.length > 1 && Math.min(...years) !== Math.max(...years) && { value: `${Math.min(...years)}–${Math.max(...years)}`, label: "Delivered" },
   ].filter((r): r is { value: string; label: string } => !!r);
-  const heroPhoto = c.projectsImage || photoPool(...projects.map((p) => p.coverKey), settings.heroImageKey).next();
-  // The header slides through the header photo chosen in the admin, then each project's cover.
-  const heroSlides = Array.from(new Set([c.projectsImage, ...projects.map((p) => p.coverKey)].filter((k): k is string => !!k)))
-    .slice(0, 8)
-    .map((key) => ({ src: mediaUrl(key, mediaBase)!, thumb: mediaUrl(thumbOf(key), mediaBase) }));
+  // The header slides through the photos chosen in Admin -> Website content; until some are chosen,
+  // the header photo chosen there earlier (if any), then each project's cover.
+  const chosen = contentSlides(c.projectsSlides);
+  const fallback = [settings.content.projectsImage, ...projects.map((p) => p.coverKey)].filter((k): k is string => !!k);
+  const heroKeys = chosen.length > 0 ? chosen : Array.from(new Set(fallback)).slice(0, 8);
+  const heroPhoto = heroKeys[0] ?? photoPool(settings.heroImageKey).next();
+  const heroSlides = heroKeys.map((key) => ({ src: mediaUrl(key, mediaBase)!, thumb: mediaUrl(thumbOf(key), mediaBase) }));
 
   return (
     <>
@@ -52,7 +54,7 @@ export default async function ProjectsPage() {
       <section className="relative isolate flex min-h-[420px] flex-col overflow-hidden bg-ink text-paper lg:min-h-[min(620px,calc(78svh-72px))]">
         <div className="absolute inset-0 -z-20 overflow-hidden">
           {heroSlides.length > 1 ? (
-            <HeroSlideshow slides={heroSlides} seconds={settings.heroSlideSeconds} alt="" />
+            <HeroSlideshow slides={heroSlides} seconds={contentSeconds(c.projectsSlidesSeconds)} alt="" />
           ) : (
             <Photo mediaBase={mediaBase} src={heroPhoto} alt="" sizes="100vw" priority className="hero-photo" />
           )}
@@ -106,7 +108,7 @@ export default async function ProjectsPage() {
                     mediaBase={mediaBase}
                     priority={order < 2}
                     slides={slidesOf(p)}
-                    seconds={settings.heroSlideSeconds}
+                    seconds={p.slideSeconds}
                     delay={(order % 4) * 1500}
                   />
                 ),

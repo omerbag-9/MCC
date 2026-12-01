@@ -100,7 +100,10 @@ export default async function EditProject({
         <section aria-labelledby="details-title">
           <h2 id="details-title" className="mb-3 text-lg font-semibold">Details</h2>
           <EditorForm action={updateProject.bind(null, project.id)}>
-            <ProjectFields project={project} />
+            <ProjectFields
+              project={project}
+              slideshows={{ mediaBase, uploads: !!bucket, photoKeys: media.filter((m) => m.type === "image").map((m) => m.key) }}
+            />
           </EditorForm>
         </section>
 
@@ -114,7 +117,6 @@ export default async function EditProject({
             coverKey={project.coverKey}
             storyKey={project.storyImageKey}
             overviewKey={project.overviewImageKey}
-            slideKeys={project.slideKeys}
             uploadsEnabled={!!bucket}
             media={media.map((m) => ({
               id: m.id,
