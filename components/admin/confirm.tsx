@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 
-type Ask = { title: string; body?: string; confirm: string; danger?: boolean };
+type Ask = { title: string; body?: string; confirm: string; danger?: boolean; /** The other button's label (default "Cancel"). */ cancel?: string };
 
 /**
  * Styled confirm dialog instead of window.confirm(). `confirm()` resolves true or false;
@@ -45,7 +45,7 @@ export function useConfirm() {
           {ask.body && <p className="mt-2 text-[15px] text-muted">{ask.body}</p>}
           <div className="mt-7 flex justify-end gap-2">
             <button type="button" className="btn border border-line bg-paper py-2 text-ink hover:bg-sand" onClick={() => close(false)} autoFocus>
-              Cancel
+              {ask.cancel ?? "Cancel"}
             </button>
             <button
               type="button"

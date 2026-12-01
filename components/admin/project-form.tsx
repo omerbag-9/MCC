@@ -73,6 +73,7 @@ export function ProjectFields({
             enabled={slideshows.uploads}
             secondsName="slideSeconds"
             defaultSeconds={project.slideSeconds}
+            applyAll={{ name: "slideSecondsAll", what: "the card slideshow" }}
             hint="The photos that slide in this project's card on the Projects page, in this order. Upload new ones or add any project's photos."
           />
           <SlidesField
@@ -86,6 +87,7 @@ export function ProjectFields({
             enabled={slideshows.uploads}
             secondsName="headerSlideSeconds"
             defaultSeconds={project.headerSlideSeconds}
+            applyAll={{ name: "headerSlideSecondsAll", what: "the page header slideshow" }}
             hint="The photos that slide behind the title of this project's page, in this order."
           />
         </Card>

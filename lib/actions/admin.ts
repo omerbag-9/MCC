@@ -379,6 +379,12 @@ export async function updateProject(id: number, formData: FormData): Promise<Act
     .update(projects)
     .set({ ...parsed.data, slug, updatedAt: new Date() })
     .where(eq(projects.id, id));
+  // A time per photo the admin chose to use for all projects.
+  const forAll = {
+    ...(formData.get("slideSecondsAll") === "1" && parsed.data.slideSeconds ? { slideSeconds: parsed.data.slideSeconds } : {}),
+    ...(formData.get("headerSlideSecondsAll") === "1" && parsed.data.headerSlideSeconds ? { headerSlideSeconds: parsed.data.headerSlideSeconds } : {}),
+  };
+  if (Object.keys(forAll).length > 0) await db.update(projects).set(forAll);
   // Photos uploaded for a slideshow and then taken out of it go to the trash (unless used elsewhere).
   const kept = [...(parsed.data.slideKeys ?? previous?.slideKeys ?? []), ...(parsed.data.headerSlideKeys ?? previous?.headerSlideKeys ?? [])];
   const dropped = [...(previous?.slideKeys ?? []), ...(previous?.headerSlideKeys ?? [])].filter((k) => !kept.includes(k));
