@@ -137,7 +137,7 @@
   }
 }
 .hero-photo {
-  animation: hero-settle 6s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  animation: hero-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* The slideshows (components/site/hero-slideshow.tsx): each photo fades in over the last one at
