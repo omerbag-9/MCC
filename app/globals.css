@@ -127,27 +127,27 @@
   }
 }
 
-/* The one moving picture: a slow settle on the hero photograph. */
+/* A header photograph opens at its full frame and slowly zooms in, then holds. */
 @keyframes hero-settle {
   from {
-    transform: scale(1.06);
+    transform: scale(1);
   }
   to {
-    transform: scale(1);
+    transform: scale(1.06);
   }
 }
 .hero-photo {
   animation: hero-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* The hero slideshow (components/site/hero-slideshow.tsx): each photo fades in over the last one
-   and drifts slowly while it shows. */
+/* The slideshows (components/site/hero-slideshow.tsx): each photo fades in over the last one at
+   its full frame and zooms in slowly while it shows. */
 @keyframes hero-drift {
   from {
-    transform: scale(1.08);
+    transform: scale(1);
   }
   to {
-    transform: scale(1);
+    transform: scale(1.08);
   }
 }
 .hero-slide {
