@@ -40,7 +40,7 @@ export default async function ContactPage() {
         {/* Form half */}
         <div className="px-5 pt-14 pb-20 sm:px-8 lg:px-12 lg:pt-20 lg:pb-28">
           <Reveal className="lg:max-w-xl">
-            <h1 className="text-display font-semibold">{c.contactPageTitle}</h1>
+            <h1 className="text-display font-medium">{c.contactPageTitle}</h1>
             {c.contactPageIntro && <p className="mt-5 text-lead">{c.contactPageIntro}</p>}
             <div className="mt-8 flex flex-wrap gap-2 lg:hidden">
               {settings.phone && (
@@ -71,13 +71,13 @@ export default async function ContactPage() {
                       {href ? (
                         <a
                           href={href}
-                          className="font-semibold break-words hover:underline"
+                          className="font-medium break-words hover:underline"
                           {...(external && { target: "_blank", rel: "noopener noreferrer" })}
                         >
                           {value}
                         </a>
                       ) : (
-                        <span className="font-semibold">{value}</span>
+                        <span className="font-medium">{value}</span>
                       )}
                     </dd>
                   </div>

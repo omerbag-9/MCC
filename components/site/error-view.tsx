@@ -21,7 +21,7 @@ export function ErrorView({ error, retry, dark = false }: { error: unknown; retr
           : "container-x flex min-h-[60svh] flex-col items-center justify-center py-20 text-center"
       }
     >
-      <h1 className="text-display font-semibold">Something went wrong</h1>
+      <h1 className="text-display font-medium">Something went wrong</h1>
       <p className={`mt-4 max-w-lg ${dark ? "text-on-navy-muted" : "text-muted"}`}>
         This page didn&apos;t load properly. Please try again in a moment. If it keeps happening, call or email us.
       </p>
