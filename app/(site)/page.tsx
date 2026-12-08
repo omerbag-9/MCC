@@ -84,7 +84,7 @@ export default async function HomePage() {
             <SplitText
               tag="h1"
               text={settings.heroTitle || settings.companyName}
-              className="text-[clamp(2.25rem,1rem+4.6vw,5.25rem)] leading-[1.02] font-semibold tracking-[-0.03em]"
+              className="text-[clamp(2.25rem,1rem+4.6vw,5.25rem)] leading-[1.02] font-medium tracking-[-0.03em]"
               splitType="words"
               delay={60}
               duration={0.9}
@@ -191,7 +191,7 @@ export default async function HomePage() {
             </Reveal>
             <Reveal className="grid gap-1 sm:grid-cols-2 lg:col-span-7" stagger={0.06}>
               {strengths.map((t) => (
-                <p key={t} className="group flex min-h-28 items-center gap-5 bg-paper px-6 py-6 text-lead font-semibold">
+                <p key={t} className="group flex min-h-28 items-center gap-5 bg-paper px-6 py-6 text-lead font-medium">
                   <span className="flex size-14 shrink-0 items-center justify-center bg-brand-soft text-ink transition-colors duration-300 group-hover:bg-ink group-hover:text-paper" aria-hidden>
                     <StrengthIcon text={t} width={30} height={30} />
                   </span>
@@ -307,7 +307,7 @@ export default async function HomePage() {
                     <PhoneIcon width={20} height={20} />
                     <span>
                       <span className="block text-small text-on-navy-muted">Call us</span>
-                      <span className="font-semibold">{settings.phone}</span>
+                      <span className="font-medium">{settings.phone}</span>
                     </span>
                   </a>
                 </li>
@@ -318,7 +318,7 @@ export default async function HomePage() {
                     <MailIcon width={20} height={20} />
                     <span>
                       <span className="block text-small text-on-navy-muted">Email</span>
-                      <span className="font-semibold break-all">{settings.email}</span>
+                      <span className="font-medium break-all">{settings.email}</span>
                     </span>
                   </a>
                 </li>
@@ -334,7 +334,7 @@ export default async function HomePage() {
                     <PinIcon width={20} height={20} />
                     <span>
                       <span className="block text-small text-on-navy-muted">Office</span>
-                      <span className="font-semibold">{settings.address}</span>
+                      <span className="font-medium">{settings.address}</span>
                     </span>
                   </a>
                 </li>

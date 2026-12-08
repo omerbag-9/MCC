@@ -129,12 +129,12 @@ export default async function ProjectPage({ params }: Props) {
           </nav>
           {project.category && (
             <p className="mt-6">
-              <Link href={`/projects?category=${encodeURIComponent(project.category)}`} className="inline-block bg-paper px-4 py-2 text-small font-semibold text-ink hover:bg-sand">
+              <Link href={`/projects?category=${encodeURIComponent(project.category)}`} className="inline-block bg-paper px-4 py-2 text-small font-medium text-ink hover:bg-sand">
                 {project.category}
               </Link>
             </p>
           )}
-          <h1 className="mt-4 max-w-4xl text-display font-semibold">{project.title}</h1>
+          <h1 className="mt-4 max-w-4xl text-display font-medium">{project.title}</h1>
           {project.summary && <p className="mt-5 max-w-2xl text-lead text-paper/90">{project.summary}</p>}
         </Reveal>
         {keyFacts.length > 0 && (
@@ -143,7 +143,7 @@ export default async function ProjectPage({ params }: Props) {
               {keyFacts.map(([k, v]) => (
                 <dl key={k} className="min-w-0 pr-4">
                   <dt className="text-small text-on-navy-muted">{k}</dt>
-                  <dd className="mt-1 text-lead font-semibold">{v}</dd>
+                  <dd className="mt-1 text-lead font-medium">{v}</dd>
                 </dl>
               ))}
             </Reveal>
@@ -203,7 +203,7 @@ export default async function ProjectPage({ params }: Props) {
                   {overview.map(([k, v], i) => (
                     <tr key={`${k}-${i}`} className={i % 2 === 0 ? "bg-sand" : ""}>
                       <th scope="row" className="w-2/5 px-5 py-4 align-top font-normal text-muted">{k || "—"}</th>
-                      <td className="px-5 py-4 font-semibold">{v}</td>
+                      <td className="px-5 py-4 font-medium">{v}</td>
                     </tr>
                   ))}
                 </tbody>

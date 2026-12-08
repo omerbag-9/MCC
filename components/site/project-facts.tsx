@@ -47,7 +47,7 @@ export function ProjectFacts({ items }: { items: FactsItem[] }) {
             tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)}
             onKeyDown={onKey}
-            className={`min-h-12 px-5 text-[15px] font-semibold transition-colors ${
+            className={`min-h-12 px-5 text-[15px] font-medium transition-colors ${
               i === active ? "bg-paper text-ink" : "bg-navy-2 text-on-navy-muted hover:text-paper"
             }`}
           >
@@ -70,7 +70,7 @@ export function ProjectFacts({ items }: { items: FactsItem[] }) {
                 {item.rows.map(([k, v], i) => (
                   <tr key={`${k}-${i}`} className={i % 2 === 0 ? "bg-navy-2" : ""}>
                     <th scope="row" className="w-2/5 px-4 py-3 align-top font-normal text-on-navy-muted">{k || "—"}</th>
-                    <td className="px-4 py-3 font-semibold">{v}</td>
+                    <td className="px-4 py-3 font-medium">{v}</td>
                   </tr>
                 ))}
               </tbody>

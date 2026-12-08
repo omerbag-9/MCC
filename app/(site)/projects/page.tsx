@@ -70,7 +70,7 @@ export default async function ProjectsPage() {
               <li aria-current="page" className="text-paper">Projects</li>
             </ol>
           </nav>
-          <h1 className="mt-5 text-display font-semibold">{c.projectsTitle}</h1>
+          <h1 className="mt-5 text-display font-medium">{c.projectsTitle}</h1>
           {c.projectsIntro && <p className="mt-5 max-w-xl text-lead text-paper/90">{c.projectsIntro}</p>}
         </Reveal>
         {record.length > 0 && projects.length > 0 && (
