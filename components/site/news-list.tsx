@@ -18,7 +18,7 @@ function pageList(current: number, pages: number): (number | null)[] {
 
 function Pagination({ current, pages }: { current: number; pages: number }) {
   if (pages <= 1) return null;
-  const cell = "flex min-h-11 min-w-11 items-center justify-center px-3 text-[15px] font-medium transition-colors";
+  const cell = "flex min-h-11 min-w-11 items-center justify-center px-3 text-[15px] font-semibold transition-colors";
   return (
     <nav aria-label="News pages" className="mt-16 flex flex-wrap items-center justify-center gap-1">
       {current > 1 ? (
@@ -74,7 +74,7 @@ export async function NewsList({ page }: { page: number }) {
               <li aria-current="page" className="text-paper">{c.newsTitle}</li>
             </ol>
           </nav>
-          <h1 className="mt-5 text-display font-medium">{c.newsTitle}</h1>
+          <h1 className="mt-5 text-display font-bold">{c.newsTitle}</h1>
           {c.newsIntro && <p className="mt-5 max-w-xl text-lead text-paper/90">{c.newsIntro}</p>}
         </Reveal>
       </section>

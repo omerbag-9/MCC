@@ -86,7 +86,7 @@ export function ProjectTile({
         )}
       </div>
       {project.category && (
-        <span className="absolute top-0 left-0 bg-paper px-4 py-2 text-small font-medium text-ink">{project.category}</span>
+        <span className="absolute top-0 left-0 bg-paper px-4 py-2 text-small font-semibold text-ink">{project.category}</span>
       )}
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 sm:right-auto sm:max-w-[88%]">
         <div className="min-w-0 bg-ink px-5 py-4 sm:px-7 sm:py-5">

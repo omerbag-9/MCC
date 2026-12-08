@@ -84,7 +84,7 @@ export default async function HomePage() {
             <SplitText
               tag="h1"
               text={settings.heroTitle || settings.companyName}
-              className="text-[clamp(2.25rem,1rem+4.6vw,5.25rem)] leading-[1.02] font-medium tracking-[-0.03em]"
+              className="text-[clamp(2.25rem,1rem+4.6vw,5.25rem)] leading-[1.02] font-bold tracking-[-0.03em]"
               splitType="words"
               delay={60}
               duration={0.9}
@@ -115,7 +115,7 @@ export default async function HomePage() {
               {stats.map((s) => (
                 <dl key={s.label} className="min-w-0">
                   <dt className="sr-only">{s.label}</dt>
-                  <dd className="text-[clamp(1.375rem,0.9rem+2.4vw,3.25rem)] leading-none font-semibold tracking-tight tabular-nums">
+                  <dd className="text-[clamp(1.375rem,0.9rem+2.4vw,3.25rem)] leading-none font-bold tracking-tight tabular-nums">
                     <Stat value={s.value} />
                   </dd>
                   <dd className="mt-2 text-small text-on-navy-muted sm:text-body">{s.label}</dd>
@@ -135,7 +135,7 @@ export default async function HomePage() {
             </div>
           </Reveal>
           <Reveal className="lg:col-span-6">
-            {settings.aboutTitle && <h2 className="text-head font-semibold">{settings.aboutTitle}</h2>}
+            {settings.aboutTitle && <h2 className="text-head font-bold">{settings.aboutTitle}</h2>}
             {about.map((p, i) => (
               <p key={i} className={i === 0 ? "mt-6 text-lead" : "mt-4"}>
                 {p}
@@ -160,7 +160,7 @@ export default async function HomePage() {
         <section id="services" className="section-y bg-ink text-paper">
           <div className="container-x">
             <Reveal className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
-              <h2 className="text-head font-semibold lg:col-span-5">{c.servicesTitle}</h2>
+              <h2 className="text-head font-bold lg:col-span-5">{c.servicesTitle}</h2>
               {c.servicesIntro && <p className="max-w-xl text-on-navy-muted lg:col-span-7">{c.servicesIntro}</p>}
             </Reveal>
             <Reveal>
@@ -183,7 +183,7 @@ export default async function HomePage() {
         <section className="section-y bg-sand" aria-labelledby="why-title">
           <div className="container-x grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
             <Reveal className="lg:col-span-5">
-              <h2 id="why-title" className="text-head font-semibold">{c.whyTitle}</h2>
+              <h2 id="why-title" className="text-head font-bold">{c.whyTitle}</h2>
               {c.whyIntro && <p className="mt-5 max-w-md text-lead">{c.whyIntro}</p>}
               <div className="mt-8 aspect-[16/10] overflow-hidden bg-ink">
                 <Photo mediaBase={mediaBase} src={whyPhoto} alt={`${settings.companyName} on site`} sizes="(min-width: 1024px) 40vw, 100vw" />
@@ -191,7 +191,7 @@ export default async function HomePage() {
             </Reveal>
             <Reveal className="grid gap-1 sm:grid-cols-2 lg:col-span-7" stagger={0.06}>
               {strengths.map((t) => (
-                <p key={t} className="group flex min-h-28 items-center gap-5 bg-paper px-6 py-6 text-lead font-medium">
+                <p key={t} className="group flex min-h-28 items-center gap-5 bg-paper px-6 py-6 text-lead font-semibold">
                   <span className="flex size-14 shrink-0 items-center justify-center bg-brand-soft text-ink transition-colors duration-300 group-hover:bg-ink group-hover:text-paper" aria-hidden>
                     <StrengthIcon text={t} width={30} height={30} />
                   </span>
@@ -208,7 +208,7 @@ export default async function HomePage() {
         <section id="projects" className="section-y bg-ink text-paper">
           <div className="container-x">
             <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6">
-              <h2 className="text-head font-semibold">{c.featuredTitle}</h2>
+              <h2 className="text-head font-bold">{c.featuredTitle}</h2>
               <Link href="/projects" className="link-arrow">
                 All projects <ArrowRightIcon width={18} height={18} />
               </Link>
@@ -245,7 +245,7 @@ export default async function HomePage() {
         <section className="section-y bg-ink text-paper" aria-labelledby="facts-title">
           <div className="container-x">
             <Reveal className="mb-10 grid gap-6 lg:grid-cols-12 lg:items-end">
-              <h2 id="facts-title" className="text-head font-semibold lg:col-span-5">{c.factsTitle}</h2>
+              <h2 id="facts-title" className="text-head font-bold lg:col-span-5">{c.factsTitle}</h2>
               {c.factsIntro && <p className="max-w-xl text-on-navy-muted lg:col-span-7">{c.factsIntro}</p>}
             </Reveal>
             <Reveal>
@@ -276,7 +276,7 @@ export default async function HomePage() {
         <section className="section-y bg-sand" aria-labelledby="news-title">
           <div className="container-x">
             <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6">
-              <h2 id="news-title" className="text-head font-semibold">{c.homeNewsTitle}</h2>
+              <h2 id="news-title" className="text-head font-bold">{c.homeNewsTitle}</h2>
               <Link href="/news" className="link-arrow">
                 All news <ArrowRightIcon width={18} height={18} />
               </Link>
@@ -298,7 +298,7 @@ export default async function HomePage() {
         <div className="absolute inset-0 -z-10 bg-ink/90" />
         <div className="container-x section-y grid gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5">
-            <h2 id="contact-title" className="text-head font-semibold">{c.contactTitle}</h2>
+            <h2 id="contact-title" className="text-head font-bold">{c.contactTitle}</h2>
             {c.contactIntro && <p className="mt-5 max-w-md text-lead text-paper/90">{c.contactIntro}</p>}
             <ul className="mt-10 grid gap-1">
               {settings.phone && (
@@ -307,7 +307,7 @@ export default async function HomePage() {
                     <PhoneIcon width={20} height={20} />
                     <span>
                       <span className="block text-small text-on-navy-muted">Call us</span>
-                      <span className="font-medium">{settings.phone}</span>
+                      <span className="font-semibold">{settings.phone}</span>
                     </span>
                   </a>
                 </li>
@@ -318,7 +318,7 @@ export default async function HomePage() {
                     <MailIcon width={20} height={20} />
                     <span>
                       <span className="block text-small text-on-navy-muted">Email</span>
-                      <span className="font-medium break-all">{settings.email}</span>
+                      <span className="font-semibold break-all">{settings.email}</span>
                     </span>
                   </a>
                 </li>
@@ -334,7 +334,7 @@ export default async function HomePage() {
                     <PinIcon width={20} height={20} />
                     <span>
                       <span className="block text-small text-on-navy-muted">Office</span>
-                      <span className="font-medium">{settings.address}</span>
+                      <span className="font-semibold">{settings.address}</span>
                     </span>
                   </a>
                 </li>

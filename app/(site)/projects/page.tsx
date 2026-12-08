@@ -70,7 +70,7 @@ export default async function ProjectsPage() {
               <li aria-current="page" className="text-paper">Projects</li>
             </ol>
           </nav>
-          <h1 className="mt-5 text-display font-medium">{c.projectsTitle}</h1>
+          <h1 className="mt-5 text-display font-bold">{c.projectsTitle}</h1>
           {c.projectsIntro && <p className="mt-5 max-w-xl text-lead text-paper/90">{c.projectsIntro}</p>}
         </Reveal>
         {record.length > 0 && projects.length > 0 && (
@@ -79,7 +79,7 @@ export default async function ProjectsPage() {
               {record.map((r) => (
                 <dl key={r.label}>
                   <dt className="sr-only">{r.label}</dt>
-                  <dd className="text-lead font-semibold whitespace-nowrap tabular-nums lg:text-head">{r.value}</dd>
+                  <dd className="text-lead font-bold whitespace-nowrap tabular-nums lg:text-head">{r.value}</dd>
                   <dd className="mt-1 text-small text-on-navy-muted">{r.label}</dd>
                 </dl>
               ))}

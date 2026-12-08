@@ -16,7 +16,7 @@ export type NewsCardPost = {
 /** The kind of a post, with its icon, as a label. */
 export function NewsKindLabel({ kind, className = "" }: { kind: NewsKind; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 text-small font-medium ${className}`}>
+    <span className={`inline-flex items-center gap-2 text-small font-semibold ${className}`}>
       <NewsKindIcon kind={kind} width={16} height={16} />
       {NEWS_KIND_LABEL[kind]}
     </span>

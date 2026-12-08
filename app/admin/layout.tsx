@@ -28,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ]);
 
   return (
-    <div className="min-h-dvh bg-sand lg:flex">
+    <div className="min-h-dvh bg-sand text-[1.0625rem] lg:flex">
       <aside className="bg-ink text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col">
         <div className="flex items-center justify-between px-4 py-4 lg:px-5 lg:py-6">
           <Link href="/admin" className="flex flex-col gap-2" aria-label="Website admin">

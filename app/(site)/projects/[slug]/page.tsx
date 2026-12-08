@@ -129,12 +129,12 @@ export default async function ProjectPage({ params }: Props) {
           </nav>
           {project.category && (
             <p className="mt-6">
-              <Link href={`/projects?category=${encodeURIComponent(project.category)}`} className="inline-block bg-paper px-4 py-2 text-small font-medium text-ink hover:bg-sand">
+              <Link href={`/projects?category=${encodeURIComponent(project.category)}`} className="inline-block bg-paper px-4 py-2 text-small font-semibold text-ink hover:bg-sand">
                 {project.category}
               </Link>
             </p>
           )}
-          <h1 className="mt-4 max-w-4xl text-display font-medium">{project.title}</h1>
+          <h1 className="mt-4 max-w-4xl text-display font-bold">{project.title}</h1>
           {project.summary && <p className="mt-5 max-w-2xl text-lead text-paper/90">{project.summary}</p>}
         </Reveal>
         {keyFacts.length > 0 && (
@@ -143,7 +143,7 @@ export default async function ProjectPage({ params }: Props) {
               {keyFacts.map(([k, v]) => (
                 <dl key={k} className="min-w-0 pr-4">
                   <dt className="text-small text-on-navy-muted">{k}</dt>
-                  <dd className="mt-1 text-lead font-medium">{v}</dd>
+                  <dd className="mt-1 text-lead font-semibold">{v}</dd>
                 </dl>
               ))}
             </Reveal>
@@ -155,7 +155,7 @@ export default async function ProjectPage({ params }: Props) {
       <section className="section-y">
         <div className="container-x grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-6">
-            <h2 className="text-head font-semibold">{c.projectAboutTitle}</h2>
+            <h2 className="text-head font-bold">{c.projectAboutTitle}</h2>
             {(body.length > 0 ? body : [project.summary].filter(Boolean)).map((p, i) => (
               <p key={i} className={i === 0 ? "mt-6 text-lead" : "mt-4"}>
                 {p}
@@ -185,7 +185,7 @@ export default async function ProjectPage({ params }: Props) {
       {gallery.length > 0 && (
         <section className="section-y bg-ink text-paper" aria-labelledby="gallery-title">
           <div className="container-x">
-            <h2 id="gallery-title" className="mb-8 text-head font-semibold">{c.projectGalleryTitle}</h2>
+            <h2 id="gallery-title" className="mb-8 text-head font-bold">{c.projectGalleryTitle}</h2>
             <Gallery items={gallery} />
           </div>
         </section>
@@ -196,14 +196,14 @@ export default async function ProjectPage({ params }: Props) {
         <section className="section-y" aria-labelledby="overview-title">
           <div className="container-x grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
             <Reveal className="lg:col-span-6">
-              <h2 id="overview-title" className="text-head font-semibold">{c.projectOverviewTitle}</h2>
+              <h2 id="overview-title" className="text-head font-bold">{c.projectOverviewTitle}</h2>
               <table className="mt-8 w-full text-left">
                 <caption className="sr-only">Facts about {project.title}</caption>
                 <tbody>
                   {overview.map(([k, v], i) => (
                     <tr key={`${k}-${i}`} className={i % 2 === 0 ? "bg-sand" : ""}>
                       <th scope="row" className="w-2/5 px-5 py-4 align-top font-normal text-muted">{k || "—"}</th>
-                      <td className="px-5 py-4 font-medium">{v}</td>
+                      <td className="px-5 py-4 font-semibold">{v}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -223,7 +223,7 @@ export default async function ProjectPage({ params }: Props) {
         <section className="section-y bg-sand" aria-labelledby="highlights-title">
           <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-16">
             <Reveal className="lg:col-span-4">
-              <h2 id="highlights-title" className="text-head font-semibold">{c.projectHighlightsTitle}</h2>
+              <h2 id="highlights-title" className="text-head font-bold">{c.projectHighlightsTitle}</h2>
               {c.projectHighlightsIntro && <p className="mt-4 max-w-sm text-muted">{c.projectHighlightsIntro}</p>}
             </Reveal>
             <Reveal className="grid gap-1 sm:grid-cols-2 lg:col-span-8" stagger={0.05}>
@@ -243,7 +243,7 @@ export default async function ProjectPage({ params }: Props) {
         <section className="section-y" aria-labelledby="timeline-title">
           <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-16">
             <Reveal className="lg:col-span-4">
-              <h2 id="timeline-title" className="text-head font-semibold">{c.newsTimelineTitle}</h2>
+              <h2 id="timeline-title" className="text-head font-bold">{c.newsTimelineTitle}</h2>
             </Reveal>
             <Reveal className="lg:col-span-8">
               <NewsTimeline items={timeline} />
@@ -257,7 +257,7 @@ export default async function ProjectPage({ params }: Props) {
         <section className="section-y" aria-labelledby="video-title">
           <div className="container-x">
             <Reveal>
-              <h2 id="video-title" className="mb-8 text-head font-semibold">{c.projectVideoTitle}</h2>
+              <h2 id="video-title" className="mb-8 text-head font-bold">{c.projectVideoTitle}</h2>
               <div className="space-y-6">
                 {videos.map((v) => (
                   <video
@@ -300,7 +300,7 @@ export default async function ProjectPage({ params }: Props) {
                     {String(label)}
                     {i === 1 && <ArrowRightIcon width={16} height={16} />}
                   </span>
-                  <span className="mt-2 text-head font-semibold">{proj.title}</span>
+                  <span className="mt-2 text-head font-bold">{proj.title}</span>
                 </div>
               </Link>
             );

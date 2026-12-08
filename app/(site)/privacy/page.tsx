@@ -17,9 +17,9 @@ export default async function PrivacyPage() {
   const company = settings.companyName;
   const email = settings.email;
   const contact = email ? (
-    <a href={`mailto:${email}`} className="font-medium underline underline-offset-4">{email}</a>
+    <a href={`mailto:${email}`} className="font-semibold underline underline-offset-4">{email}</a>
   ) : (
-    <Link href="/contact" className="font-medium underline underline-offset-4">our contact page</Link>
+    <Link href="/contact" className="font-semibold underline underline-offset-4">our contact page</Link>
   );
 
   const sections: { title: string; body: React.ReactNode }[] = [
@@ -116,7 +116,7 @@ export default async function PrivacyPage() {
     <section className="section-y">
       <div className="container-x">
         <Reveal className="max-w-3xl">
-          <h1 className="text-display font-medium">Privacy policy</h1>
+          <h1 className="text-display font-bold">Privacy policy</h1>
           <p className="mt-4 text-muted">Last updated {UPDATED}</p>
           <div className="mt-12 grid gap-10">
             {sections.map((s) => (
