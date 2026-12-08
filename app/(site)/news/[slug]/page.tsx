@@ -111,7 +111,7 @@ export default async function NewsPostPage({ params }: Props) {
             <NewsKindLabel kind={post.kind} className="bg-paper px-4 py-2 text-ink" />
             <NewsDate date={post.postedAt} className="text-small text-paper/90" />
           </p>
-          <h1 className="mt-5 max-w-4xl text-[clamp(1.875rem,1.2rem+2.4vw,3.25rem)] leading-[1.08] font-medium tracking-[-0.02em]">
+          <h1 className="mt-5 max-w-4xl text-[clamp(1.875rem,1.2rem+2.4vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.02em]">
             {post.title}
           </h1>
         </Reveal>
@@ -166,13 +166,13 @@ export default async function NewsPostPage({ params }: Props) {
                   <div className="p-6 lg:p-8">
                     <p className="text-small text-on-navy-muted">The project</p>
                     <p className="mt-1 text-lead font-semibold">{post.project.title}</p>
-                    {projectStatus && <p className="mt-3 inline-block bg-paper px-3 py-1.5 text-small font-medium text-ink">{projectStatus}</p>}
+                    {projectStatus && <p className="mt-3 inline-block bg-paper px-3 py-1.5 text-small font-semibold text-ink">{projectStatus}</p>}
                     {projectFacts.length > 0 && (
                       <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4">
                         {projectFacts.map(([k, v]) => (
                           <div key={k} className="min-w-0">
                             <dt className="text-small text-on-navy-muted">{k}</dt>
-                            <dd className="mt-0.5 font-medium break-words">{v}</dd>
+                            <dd className="mt-0.5 font-semibold break-words">{v}</dd>
                           </div>
                         ))}
                       </dl>
@@ -210,7 +210,7 @@ export default async function NewsPostPage({ params }: Props) {
         <section className="section-y bg-sand" aria-labelledby="more-news">
           <div className="container-x">
             <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6">
-              <h2 id="more-news" className="text-head font-semibold">More news</h2>
+              <h2 id="more-news" className="text-head font-bold">More news</h2>
               <Link href="/news" className="link-arrow">
                 All news <ArrowRightIcon width={18} height={18} />
               </Link>

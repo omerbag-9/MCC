@@ -28,10 +28,10 @@
 
   /* Five type steps (house rule: no more) */
   --text-small: 0.875rem; /* 14px */
-  --text-body: 1.0625rem; /* 17px */
-  --text-lead: 1.25rem; /* 20px */
-  --text-head: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); /* 28-36px */
-  --text-display: clamp(2rem, 1.4rem + 2.6vw, 3.5rem); /* 32-56px */
+  --text-body: 1.125rem; /* 18px */
+  --text-lead: 1.375rem; /* 22px */
+  --text-head: clamp(1.875rem, 1.3rem + 1.6vw, 2.75rem); /* 30-44px */
+  --text-display: clamp(2.25rem, 1.3rem + 3.6vw, 4.25rem); /* 36-68px */
 }
 
 @layer base {
@@ -78,10 +78,6 @@
 /* Buttons: square corners, flat fill. */
 @utility btn {
   @apply inline-flex min-h-12 items-center justify-center gap-2 px-6 text-[15px] font-semibold transition-[background-color,color,transform] duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
-}
-/* On the public site, buttons are medium weight so they don't compete with the headings (the admin keeps semibold). */
-#main :is(.btn, .btn-primary, .btn-light) {
-  font-weight: 500;
 }
 @utility btn-primary {
   @apply btn bg-ink text-paper hover:bg-ink-soft;

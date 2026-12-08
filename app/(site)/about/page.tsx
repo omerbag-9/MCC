@@ -62,7 +62,7 @@ export default async function AboutPage() {
               <li aria-current="page" className="text-paper">About us</li>
             </ol>
           </nav>
-          <h1 className="mt-5 max-w-4xl text-display font-medium">{c.aboutPageTitle}</h1>
+          <h1 className="mt-5 max-w-4xl text-display font-bold">{c.aboutPageTitle}</h1>
           {c.aboutPageIntro && <p className="mt-5 max-w-xl text-lead text-paper/90">{c.aboutPageIntro}</p>}
           {(c.aboutPageButton || c.projectsButton) && (
             <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -85,7 +85,7 @@ export default async function AboutPage() {
               {record.map((r) => (
                 <dl key={r.label} className="min-w-0">
                   <dt className="sr-only">{r.label}</dt>
-                  <dd className="text-[clamp(1.25rem,0.9rem+1.8vw,2.5rem)] leading-none font-semibold tracking-tight tabular-nums">{r.value}</dd>
+                  <dd className="text-[clamp(1.25rem,0.9rem+1.8vw,2.5rem)] leading-none font-bold tracking-tight tabular-nums">{r.value}</dd>
                   <dd className="mt-2 text-small text-on-navy-muted sm:text-body">{r.label}</dd>
                 </dl>
               ))}
@@ -98,7 +98,7 @@ export default async function AboutPage() {
       <section className="section-y" aria-labelledby="story-title">
         <div className="container-x grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-6">
-            <h2 id="story-title" className="text-head font-semibold">{c.aboutStoryTitle}</h2>
+            <h2 id="story-title" className="text-head font-bold">{c.aboutStoryTitle}</h2>
             {story.map((p, i) => (
               <p key={i} className={i === 0 ? "mt-6 text-lead" : "mt-4"}>
                 {p}
@@ -109,7 +109,7 @@ export default async function AboutPage() {
                 {company.map((f) => (
                   <div key={f.label} className="grid gap-1 bg-sand px-6 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
                     <dt className="text-small text-muted">{f.label}</dt>
-                    <dd className="font-medium">{f.value}</dd>
+                    <dd className="font-semibold">{f.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -130,8 +130,8 @@ export default async function AboutPage() {
             {aims.map((a) => (
               <article key={a.id} id={a.id} className="grid gap-8 lg:grid-cols-12 lg:gap-16">
                 <Reveal className="lg:col-span-6">
-                  <h2 className="text-head font-semibold">{a.title}</h2>
-                  {a.lead && <p className="mt-6 text-[1.375rem] leading-snug font-medium text-balance sm:text-[1.75rem]">{a.lead}</p>}
+                  <h2 className="text-head font-bold">{a.title}</h2>
+                  {a.lead && <p className="mt-6 text-[1.375rem] leading-snug font-semibold text-balance sm:text-[1.75rem]">{a.lead}</p>}
                 </Reveal>
                 <Reveal className="lg:col-span-6 lg:pt-2" stagger={0.06}>
                   {a.body.map((t, i) => (
@@ -151,7 +151,7 @@ export default async function AboutPage() {
         <section className="section-y bg-ink text-paper" aria-labelledby="values-title">
           <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
             <Reveal className="flex flex-col gap-8 lg:col-span-4">
-              <h2 id="values-title" className="text-head font-semibold">{c.aboutValuesTitle}</h2>
+              <h2 id="values-title" className="text-head font-bold">{c.aboutValuesTitle}</h2>
               <div className="aspect-[16/10] overflow-hidden bg-navy-2 lg:aspect-auto lg:min-h-[320px] lg:flex-1">
                 <Photo mediaBase={mediaBase} src={valuesPhoto} alt={`${settings.companyName} engineers on site`} sizes="(min-width: 1024px) 33vw, 100vw" />
               </div>
@@ -175,7 +175,7 @@ export default async function AboutPage() {
         </div>
         <div className="absolute inset-0 -z-10 bg-ink/85" />
         <Reveal className="container-x section-y grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
-          <p className="max-w-3xl text-[1.5rem] leading-tight font-medium text-balance sm:text-head lg:col-span-8">{c.aboutClosing}</p>
+          <p className="max-w-3xl text-[1.5rem] leading-tight font-semibold text-balance sm:text-head lg:col-span-8">{c.aboutClosing}</p>
           {c.aboutPageButton && (
             <div className="lg:col-span-4 lg:justify-self-end">
               <Link href="/contact" className="btn-light">

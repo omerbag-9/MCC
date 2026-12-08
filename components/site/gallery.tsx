@@ -102,7 +102,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
               <span className="absolute inset-0 bg-ink/0 transition-colors duration-300 group-hover:bg-ink/20" aria-hidden />
               {last && (
                 <span className="absolute inset-0 flex flex-col items-center justify-center bg-ink/70 text-paper transition-colors group-hover:bg-ink/80">
-                  <span className="text-head font-semibold">+{more}</span>
+                  <span className="text-head font-bold">+{more}</span>
                   <span className="text-small">more photos</span>
                 </span>
               )}
